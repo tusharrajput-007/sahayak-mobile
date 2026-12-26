@@ -1,0 +1,134 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sahayak_mobile/theme/app_colors.dart';
+import 'package:sahayak_mobile/theme/app_theme.dart';
+
+/// A small menu that opens under its button. [items] are [AppMenuItem]s, dividers and labels.
+class AppMenu extends StatelessWidget {
+  final List<Widget> items;
+  final double? width;
+
+  /// Lines up the right edges of menu and icon button; needs [width].
+  final bool alignEnd;
+
+  /// Builds the button; call [toggle] when it is pressed.
+  final Widget Function(BuildContext context, VoidCallback toggle) builder;
+
+  const AppMenu({
+    super.key,
+    required this.items,
+    required this.builder,
+    this.width,
+    this.alignEnd = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    animated: !MediaQuery.disableAnimationsOf(context),
+    // 8: an icon button's touch area is that much wider than what it draws
+    alignmentOffset: Offset(alignEnd ? -width! - 8 : 0, 4),
+    crossAxisUnconstrained: false,
+    consumeOutsideTap: true,
+    style: Theme.of(context).menuTheme.style!.copyWith(
+      alignment: alignEnd ? AlignmentDirectional.bottomEnd : null,
+      minimumSize: WidgetStatePropertyAll(Size(width ?? 128, 0)),
+      maximumSize: WidgetStatePropertyAll(
+        Size(width ?? double.infinity, MediaQuery.sizeOf(context).height * 0.6),
+      ),
+    ),
+    menuChildren: items,
+    builder: (context, controller, _) => builder(
+      context,
+      () => controller.isOpen ? controller.close() : controller.open(),
+    ),
+  );
+}
+
+class AppMenuItem extends StatelessWidget {
+  final String label;
+  final String? description;
+  final IconData? icon;
+  final bool selected; // a check mark at the end
+  final bool bold;
+  final bool destructive;
+  final VoidCallback? onPressed;
+
+  const AppMenuItem(
+    this.label, {
+    super.key,
+    this.description,
+    this.icon,
+    this.selected = false,
+    this.bold = false,
+    this.destructive = false,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = destructive ? c.destructive : c.foreground;
+    return MenuItemButton(
+      onPressed: onPressed,
+      style: ButtonStyle(
+        foregroundColor: WidgetStatePropertyAll(
+          onPressed == null ? color.withValues(alpha: 0.5) : color,
+        ),
+        iconColor: WidgetStatePropertyAll(
+          onPressed == null ? color.withValues(alpha: 0.5) : color,
+        ),
+        overlayColor: WidgetStatePropertyAll(c.muted),
+        textStyle: WidgetStatePropertyAll(
+          kTextSm.copyWith(fontFamily: 'Inter'),
+        ),
+        // Taller than the website's 32, so a finger hits the right row
+        minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(kRadiusSm),
+          ),
+        ),
+      ),
+      leadingIcon: icon == null ? null : Icon(icon, size: 16),
+      trailingIcon: selected
+          ? const Icon(LucideIcons.check, size: 16, semanticLabel: 'selected')
+          : null,
+      child: description == null
+          ? Text(label, style: bold ? kTextSm.medium : null)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(label, style: kTextSm.medium),
+                Text(description!, style: kTextXs.colored(c.mutedForeground)),
+              ],
+            ),
+    );
+  }
+}
+
+/// The heading of a menu.
+class AppMenuLabel extends StatelessWidget {
+  final String label;
+
+  const AppMenuLabel(this.label, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+    child: Text(label, style: kTextSm.semibold),
+  );
+}
+
+class AppMenuDivider extends StatelessWidget {
+  const AppMenuDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(vertical: 4),
+    child: Divider(),
+  );
+}

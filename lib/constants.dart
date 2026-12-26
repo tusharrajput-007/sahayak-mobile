@@ -1,0 +1,51 @@
+// App-wide settings and texts. Texts, intervals and sizes of one page live in that page's folder.
+
+const kApiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'https://sahayak-tushar.internal.veldev.com/api',
+);
+
+const kAppName = 'SAHAYAK';
+const kAppFullName = 'Emergency Operations Console';
+const kPackageName = 'com.velsof.sahayak_mobile';
+
+const kCompanyName = 'Velocity Software Solutions Private Limited';
+const kCompanyUrl = 'https://www.velsof.com';
+const kMaintainedBy = 'Developed and maintained by ';
+const kTechnicalSupport = 'Technical Support by Velocity.';
+
+// Session
+const kRefreshCookieName = 'eeoc_refresh';
+
+// Keys of values saved on the phone
+const kRefreshCookieKey = 'refreshCookie';
+const kThemeKey = 'eeoc-theme';
+const kIncidentKey = 'sahayak-incident';
+
+// Network
+const kRequestTimeout = Duration(seconds: 60);
+const kFileTimeout = Duration(minutes: 5);
+const kRetryDelays = [Duration(seconds: 1), Duration(seconds: 2)];
+const kSomethingWentWrong = 'Something went wrong. Please try again.';
+const kCannotReachServer =
+    'Cannot reach the server. Check your connection and try again.';
+
+// Refreshing
+const kConsoleFramePoll = Duration(seconds: 30);
+const kConsoleFrameEventGap = Duration(seconds: 5);
+const kLiveEventGather = Duration(milliseconds: 150);
+const kClockTick = Duration(seconds: 15);
+const kLookupCache = Duration(seconds: 60);
+const kSearchDebounce = Duration(milliseconds: 300);
+
+// Live event stream
+const kStreamReadyTimeout = Duration(seconds: 10);
+const kStreamIdleTimeout = Duration(seconds: 70);
+const kStreamMaxBackoff = Duration(seconds: 30);
+
+// Lists: the only page sizes the server accepts
+const kPageSizes = [10, 20, 50, 100];
+const kDefaultPageSize = 20;
+
+const kToastDuration = Duration(seconds: 4);
+const kMaxToasts = 3;
