@@ -26,11 +26,6 @@ Future<void> tapAt(WidgetTester tester, Finder target) async {
   await tapAndSettle(tester, target);
 }
 
-Future<void> setTheme(WidgetTester tester, String name) async {
-  await tapAndSettle(tester, find.byTooltip('Theme'));
-  await tapAndSettle(tester, find.text(name));
-}
-
 Future<void> hideKeyboard(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await settle(tester);

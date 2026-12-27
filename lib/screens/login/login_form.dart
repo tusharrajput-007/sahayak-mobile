@@ -8,6 +8,7 @@ import 'package:sahayak_mobile/components/forms/toggles.dart';
 import 'package:sahayak_mobile/screens/login/login_rules.dart';
 import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/services/session.dart';
+import 'package:sahayak_mobile/utils/email_rule.dart';
 
 /// Email, password and "Remember me". After the login the router opens the next page.
 class LoginForm extends StatefulWidget {

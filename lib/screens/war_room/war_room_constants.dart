@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/components/badges.dart';
 
@@ -13,23 +12,13 @@ const kAttentionHide = Duration(seconds: 60);
 const kPanelListHeight = 448.0;
 const kDistrictButtonsHeight = 80.0;
 
-/// Below this width the page is laid out for a phone.
-const kWideScreen = 640.0;
-const kTwoColumns = 768.0;
-
 /// The two buttons of the top card fit side by side in this width.
 const kButtonsSideBySide = 400.0;
 
 /// The most they take of a wide screen; the rest is for "Opened by".
 const kButtonsShare = 0.6;
 
-/// Below the theme's sizes: notes and tags inside the cards.
-const kText3xs = TextStyle(fontSize: 10, height: 1.25, letterSpacing: 0);
-
 // Map
-const kMapCenter = LatLng(22.5, 82.5); // India
-const kMapZoom = 5.0;
-const kMapMinZoom = 4.0;
 const kMapMaxZoom = 12.0;
 const kMapFitMaxZoom = 9.0;
 const kMapFitPadding = 24.0;
@@ -67,6 +56,9 @@ double districtRadius(int openTasks, {required bool affected}) =>
 
 /// How far a ripple of a circle with this [radius] grows.
 double rippleScale(double radius) => (radius + 12 + radius / 3) / radius;
+
+const kIncidentNameLength = 200;
+const kCloseReasonLength = 500;
 
 // Needs your attention
 const _dangerKinds = {

@@ -11,10 +11,10 @@ class LoginMap extends StatefulWidget {
 }
 
 class _LoginMapState extends State<LoginMap> with TickerProviderStateMixin {
-  late final _intro = AnimationController(vsync: this, duration: kMapIntro);
+  late final _intro = AnimationController(vsync: this, duration: kLoginIntro);
   late final _introCurve = CurvedAnimation(
     parent: _intro,
-    curve: kMapIntroCurve,
+    curve: kLoginIntroCurve,
   );
   late final _drift = AnimationController(
     vsync: this,
@@ -69,7 +69,7 @@ class _LoginMapState extends State<LoginMap> with TickerProviderStateMixin {
             opacity: _introCurve,
             child: ScaleTransition(
               scale: Tween(
-                begin: kMapIntroScale,
+                begin: kLoginIntroScale,
                 end: 1.0,
               ).animate(_introCurve),
               child: Stack(

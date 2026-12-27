@@ -8,7 +8,6 @@ import 'package:sahayak_mobile/components/states.dart';
 import 'package:sahayak_mobile/models/war_room.dart';
 import 'package:sahayak_mobile/screens/war_room/district_map.dart';
 import 'package:sahayak_mobile/screens/war_room/light_map.dart';
-import 'package:sahayak_mobile/screens/war_room/war_room_constants.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_query.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
@@ -36,7 +35,7 @@ class _WarRoomMapScreenState extends State<WarRoomMapScreen> {
   );
   String? _districtId;
 
-  bool get _isWide => MediaQuery.sizeOf(context).width >= kWideScreen;
+  bool get _isWide => MediaQuery.sizeOf(context).width >= kWideWidth;
 
   @override
   void dispose() {

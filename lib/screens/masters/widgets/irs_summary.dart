@@ -49,7 +49,7 @@ class _IrsSummaryState extends State<IrsSummary> {
       );
       widget.onCustomised();
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     }
     if (mounted) setState(() => _busy = false);
   }

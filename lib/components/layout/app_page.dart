@@ -11,14 +11,12 @@ class AppPage extends StatelessWidget {
   final Widget? banner;
   final List<Widget> children;
   final List<Widget> slivers;
-  final ScrollController? controller;
 
   const AppPage({
     super.key,
     this.banner,
     this.children = const [],
     this.slivers = const [],
-    this.controller,
   });
 
   @override
@@ -26,7 +24,6 @@ class AppPage extends StatelessWidget {
     top: false,
     bottom: false,
     child: CustomScrollView(
-      controller: controller,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         // The content scrolls under the see-through header

@@ -6,13 +6,13 @@ import 'package:sahayak_mobile/components/forms/app_field.dart';
 import 'package:sahayak_mobile/components/forms/app_form.dart';
 import 'package:sahayak_mobile/components/forms/selects.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
+import 'package:sahayak_mobile/constants.dart';
 import 'package:sahayak_mobile/models/option.dart';
 import 'package:sahayak_mobile/screens/masters/masters_constants.dart';
 import 'package:sahayak_mobile/screens/masters/users/authenticator_reset.dart';
 import 'package:sahayak_mobile/screens/masters/users/password_rules.dart';
 import 'package:sahayak_mobile/screens/masters/users/users_constants.dart';
 import 'package:sahayak_mobile/screens/masters/users/village_mapping.dart';
-import 'package:sahayak_mobile/screens/masters/widgets/bare_field.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/fieldset.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/lookup_builder.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/lookup_field.dart';
@@ -22,9 +22,11 @@ import 'package:sahayak_mobile/screens/masters/widgets/read_only_field.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/validators.dart';
 import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/services/lookups.dart';
+import 'package:sahayak_mobile/services/retry.dart';
 import 'package:sahayak_mobile/services/session.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
+import 'package:sahayak_mobile/utils/email_rule.dart';
 import 'package:sahayak_mobile/utils/format.dart';
 
 class UserForm extends StatefulWidget {
@@ -68,7 +70,7 @@ class _UserFormState extends State<UserForm> {
   late final _form = AppForm(
     {
       'name': requiredText(_name, 'Name'),
-      'email': _checkEmail,
+      'email': () => emailError(_email.text),
       'mobile': () => RegExp(r'^[6-9]\d{9}$').hasMatch(_mobile.text.trim())
           ? null
           : 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.',
@@ -123,14 +125,6 @@ class _UserFormState extends State<UserForm> {
     mobile: _mobile.text,
   );
 
-  String? _checkEmail() {
-    final email = _email.text.trim();
-    if (email.isEmpty) return 'Email is required.';
-    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(email)
-        ? null
-        : 'Enter a valid email address.';
-  }
-
   @override
   void dispose() {
     _form.dispose();
@@ -161,11 +155,11 @@ class _UserFormState extends State<UserForm> {
     final List<dynamic> departments, districts;
     try {
       [departments, districts] = await Future.wait([
-        fetchLookup('departments', query: {'stateIds': key}),
+        withRetries(() => fetchLookup('departments', query: {'stateIds': key})),
         if (key.isEmpty)
           Future.value(const [])
         else
-          fetchLookup('districts', query: {'stateIds': key}),
+          withRetries(() => fetchLookup('districts', query: {'stateIds': key})),
       ]);
     } on ApiException {
       return; // the server checks both again when saving
@@ -244,7 +238,7 @@ class _UserFormState extends State<UserForm> {
           label: 'Name',
           controller: _name,
           required: true,
-          maxLength: 150,
+          maxLength: kUserNameLength,
           hint: 'Full name',
           capitalization: TextCapitalization.words,
         ),
@@ -263,7 +257,7 @@ class _UserFormState extends State<UserForm> {
           label: 'Mobile',
           controller: _mobile,
           required: true,
-          maxLength: 10,
+          maxLength: kMobileLength,
           hint: '10-digit mobile number',
           keyboardType: TextInputType.phone,
         ),
@@ -454,9 +448,10 @@ class _UserFormState extends State<UserForm> {
             spacing: 12,
             children: [
               // The title of the frame is its label
-              BareField(
+              AppField(
                 form: _form,
                 name: 'reportsToUserId',
+                label: null,
                 child: Semantics(
                   label: 'Reporting to',
                   child: SearchableSelect(

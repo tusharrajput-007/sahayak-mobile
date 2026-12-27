@@ -99,10 +99,7 @@ class LevelBadge extends StatelessWidget {
       ),
       child: Text(
         levelBadgeText(level, status),
-        style: TextStyle(
-          fontSize: 11,
-          height: 1.5,
-          fontWeight: FontWeight.w600,
+        style: kText2xs.semibold.copyWith(
           letterSpacing: 0.275,
           color: context.isDark ? dark : light,
         ),

@@ -140,7 +140,7 @@ class NameCard extends StatelessWidget {
           ),
           if (i.status == 'CLOSED') _ClosedNote(i),
           if (people.isNotEmpty && !can.rename) const SizedBox(height: 8),
-          if (width >= kWideScreen)
+          if (width >= kWideWidth)
             Row(
               spacing: 12,
               children: [

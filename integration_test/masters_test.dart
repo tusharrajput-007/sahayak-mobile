@@ -9,12 +9,13 @@ import 'package:sahayak_mobile/screens/masters/widgets/record_card.dart';
 import 'helper.dart';
 import 'masters_helper.dart';
 
+// Changes TEST- records, so it needs --dart-define=CREATE=true.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('masters', (tester) async {
     await startLoggedIn(tester);
-    await theme(tester, 'Light');
+    await setTheme(tester, 'Light');
     await tapAndSettle(tester, find.byTooltip('Toggle sidebar'));
     await tapAndSettle(tester, find.text('Masters'));
     await waitFor(tester, find.byType(MastersTabs));
@@ -93,7 +94,7 @@ void main() {
       await pick(tester, 'Select state', kState);
       await pick(tester, 'Select district', kDistrict);
       await screenshot(tester, 'masters/block-form');
-      await type(tester, 'e.g. Demo Circle', kBlock);
+      await type(tester, 'e.g. Demo Block', kBlock);
     });
     await ensure(tester, 'departments', kDepartment, () async {
       await type(tester, 'e.g. Revenue Department', kDepartment);
@@ -133,7 +134,7 @@ void main() {
       await setActive(tester, name, false);
     }
 
-    await theme(tester, 'Dark');
+    await setTheme(tester, 'Dark');
     await tapAndSettle(tester, find.text('Reset filters').first);
     for (final tab in ['states', 'districts', 'blocks', 'departments']) {
       await open(tester, tab);
@@ -147,6 +148,6 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await screenshot(tester, 'masters/department-form-dark');
     await tapAndSettle(tester, find.text('Cancel'));
-    await theme(tester, 'System');
-  });
+    await setTheme(tester, 'System');
+  }, skip: !kCreates);
 }

@@ -30,8 +30,6 @@ import 'meetings_steps.dart';
 // on the server asks the paid AI. Real server: page, form, edit, people, cancel.
 
 const _title = 'TEST- tester meeting';
-// Makes and cancels two real meetings: only with --dart-define=CREATE=true
-const _creates = bool.fromEnvironment('CREATE');
 const _finished = 'TEST- app live meeting';
 
 Map<String, dynamic> _copy(Object? json) => jsonDecode(jsonEncode(json));
@@ -280,7 +278,8 @@ void main() {
       expect(server.writes, isEmpty);
     });
 
-    if (_creates && !isSmall) {
+    // Makes and cancels two real meetings
+    if (kCreates && !isSmall) {
       final created = <String>[];
       addTearDown(() async {
         for (final id in created) {

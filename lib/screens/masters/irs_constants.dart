@@ -21,6 +21,10 @@ const kIrsFromLevels = [
 
 const kIrsDefaultOrder = 100;
 const kIrsMaxOfficers = 50;
+const kIrsOrderLength = 3;
+const kIrsTitleLength = 100;
+const kIrsCodeLength = 10;
+const kIrsHolderLength = 150;
 
 /// Officers shown in the form before "+N more".
 const kIrsMaxBadges = 4;

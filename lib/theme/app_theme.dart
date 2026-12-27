@@ -19,6 +19,9 @@ const kSidebarWidth = 288.0;
 /// From this screen width on, side panels leave the page visible, and buttons, filters and short
 /// form fields stand beside each other.
 const kWideWidth = 640.0;
+
+/// From here on the columns of a page stand side by side.
+const kColumnsWidth = 768.0;
 const kFormSheetWidth = 560.0;
 
 /// A panel with less height, at normal text size, scrolls as a whole.
@@ -27,13 +30,13 @@ const kPagePadding = EdgeInsets.symmetric(horizontal: 16, vertical: 24);
 
 // Text sizes (Tailwind names). They carry no colour, so they take the colour around them.
 // Letter spacing is set because Material would add its own.
+const kText3xs = TextStyle(fontSize: 10, height: 1.25, letterSpacing: 0);
 const kText2xs = TextStyle(fontSize: 11, height: 1.5, letterSpacing: 0);
 const kTextXs = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0);
 const kTextHelp = TextStyle(fontSize: 12.8, height: 1.5, letterSpacing: 0);
 const kTextSm = TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: 0);
 const kTextBase = TextStyle(fontSize: 16, height: 24 / 16, letterSpacing: 0);
 const kTextLg = TextStyle(fontSize: 18, height: 28 / 18, letterSpacing: 0);
-const kTextXl = TextStyle(fontSize: 20, height: 28 / 20, letterSpacing: 0);
 const kText2xl = TextStyle(fontSize: 24, height: 32 / 24, letterSpacing: -0.6);
 
 extension AppTextStyle on TextStyle {

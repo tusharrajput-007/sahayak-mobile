@@ -49,7 +49,7 @@ class _RoomActionsState extends State<RoomActions> {
       showToast(done);
       if (mounted) widget.onChanged();
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     } finally {
       if (mounted) setState(() => _running = null);
     }
@@ -65,7 +65,7 @@ class _RoomActionsState extends State<RoomActions> {
         _ => "Reminded $count people who haven't joined.",
       });
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     } finally {
       if (mounted) setState(() => _isReminding = false);
     }

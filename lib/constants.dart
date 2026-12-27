@@ -1,11 +1,16 @@
 // App-wide settings and texts. Texts, intervals and sizes of one page live in that page's folder.
 
+import 'package:latlong2/latlong.dart';
+
 const kApiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: 'https://sahayak-tushar.internal.veldev.com/api',
 );
 
 // Maps
+const kMapCenter = LatLng(22.5, 82.5); // India
+const kMapZoom = 5.0;
+const kMapMinZoom = 4.0;
 const kTileUrl = String.fromEnvironment(
   'MAP_TILE_URL',
   defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -57,6 +62,9 @@ const kStreamMaxBackoff = Duration(seconds: 30);
 // Lists: the only page sizes the server accepts
 const kPageSizes = [10, 20, 50, 100];
 const kDefaultPageSize = 20;
+
+/// A mobile number without the country code.
+const kMobileLength = 10;
 
 const kToastDuration = Duration(seconds: 4);
 const kMaxToasts = 3;

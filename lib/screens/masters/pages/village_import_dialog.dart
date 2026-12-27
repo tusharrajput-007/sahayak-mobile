@@ -12,6 +12,7 @@ import 'package:sahayak_mobile/components/toast.dart';
 import 'package:sahayak_mobile/screens/masters/masters_constants.dart';
 import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/services/lookups.dart';
+import 'package:sahayak_mobile/services/retry.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
@@ -43,7 +44,7 @@ class _VillageImportDialogState extends State<VillageImportDialog> {
 
   Future<void> _loadStates() async {
     try {
-      final states = await fetchLookup('states');
+      final states = await withRetries(() => fetchLookup('states'));
       if (!mounted) return;
       setState(() {
         _states = states;

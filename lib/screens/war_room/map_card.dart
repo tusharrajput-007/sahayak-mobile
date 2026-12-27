@@ -35,7 +35,7 @@ class MapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width >= kWideScreen;
+    final isWide = MediaQuery.sizeOf(context).width >= kWideWidth;
     return AppCard(
       padding: const EdgeInsets.all(12),
       child: Column(

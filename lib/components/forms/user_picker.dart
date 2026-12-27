@@ -43,7 +43,6 @@ class UserPicker extends StatefulWidget {
 
   /// Shown when there are no users at all.
   final String emptyText;
-  final String searchHint;
 
   const UserPicker({
     super.key,
@@ -51,7 +50,6 @@ class UserPicker extends StatefulWidget {
     required this.selected,
     required this.onToggle,
     required this.emptyText,
-    this.searchHint = 'Search users…',
   });
 
   @override
@@ -59,6 +57,8 @@ class UserPicker extends StatefulWidget {
 }
 
 class _UserPickerState extends State<UserPicker> {
+  static const _searchHint = 'Search users…';
+
   final _search = TextEditingController();
 
   @override
@@ -73,8 +73,8 @@ class _UserPickerState extends State<UserPicker> {
     children: [
       AppTextInput(
         controller: _search,
-        label: widget.searchHint,
-        hint: widget.searchHint,
+        label: _searchHint,
+        hint: _searchHint,
         icon: LucideIcons.search,
         onChanged: (_) => setState(() {}),
       ),

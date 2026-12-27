@@ -97,11 +97,6 @@ void main() {
     }
   }
 
-  Future<void> setTheme(WidgetTester tester, String theme) async {
-    await tapAndSettle(tester, find.byTooltip('Theme'));
-    await tapAndSettle(tester, find.text(theme));
-  }
-
   Finder button(String label) => find.widgetWithText(AppButton, label);
 
   /// The whole page, one screen after another.

@@ -17,7 +17,6 @@ import 'package:sahayak_mobile/screens/masters/masters_constants.dart';
 import 'package:sahayak_mobile/screens/masters/teams/member_panels.dart';
 import 'package:sahayak_mobile/screens/masters/teams/rule_editor.dart';
 import 'package:sahayak_mobile/screens/masters/teams/teams_constants.dart';
-import 'package:sahayak_mobile/screens/masters/widgets/bare_field.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/form_page.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/location_picker.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/lookup_builder.dart';
@@ -26,6 +25,7 @@ import 'package:sahayak_mobile/screens/masters/widgets/validators.dart';
 import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/services/lookups.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/section_title.dart';
+import 'package:sahayak_mobile/services/retry.dart';
 
 /// Adds a team, or loads and edits the one with [teamId].
 class TeamFormPage extends StatefulWidget {
@@ -144,7 +144,9 @@ class _TeamFormState extends State<_TeamForm> {
     final stateId = _stateId;
     if (stateId == null) return;
     try {
-      final rows = await fetchLookup('districts', query: {'stateId': stateId});
+      final rows = await withRetries(
+        () => fetchLookup('districts', query: {'stateId': stateId}),
+      );
       if (!mounted || stateId != _stateId) return;
       setState(() => _districts = rows);
       _dropOtherDistricts();
@@ -270,7 +272,7 @@ class _TeamFormState extends State<_TeamForm> {
         label: 'Team name',
         controller: _name,
         required: true,
-        maxLength: 150,
+        maxLength: kTeamNameLength,
         hint: 'e.g. Assam Flood Core',
       ),
       LookupField(
@@ -343,9 +345,10 @@ class _TeamFormState extends State<_TeamForm> {
         ),
       ),
       ..._baseFields(),
-      BareField(
+      AppField(
         form: _form,
         name: 'rules',
+        label: null,
         child: RuleEditor(
           rules: _rules,
           onChanged: (rules) => _pick('rules', () => _rules = rules),
@@ -405,7 +408,7 @@ class _TeamFormState extends State<_TeamForm> {
       name: 'baseName',
       label: 'Base name or address',
       controller: _baseName,
-      maxLength: 200,
+      maxLength: kBaseNameLength,
       hint: 'e.g. SDRF post, Dhemaji',
     ),
   ];

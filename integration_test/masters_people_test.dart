@@ -11,12 +11,13 @@ import 'package:sahayak_mobile/screens/masters/widgets/record_card.dart';
 import 'helper.dart';
 import 'masters_helper.dart';
 
+// Changes TEST- records, so it needs --dart-define=CREATE=true. Run it after masters_test.dart.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('people and teams', (tester) async {
     await startLoggedIn(tester);
-    await theme(tester, 'Light');
+    await setTheme(tester, 'Light');
     for (final tab in ['villages', 'users', 'response-teams', 'irs-posts']) {
       await goTo(tester, tab);
       await waitFor(tester, find.byType(RecordCard));
@@ -165,7 +166,7 @@ void main() {
       await settle(tester);
     }
 
-    await theme(tester, 'Dark');
+    await setTheme(tester, 'Dark');
     await tap(tester, find.text('Edit').first);
     await waitFor(tester, find.text('Clear pin'));
     await shot(tester, 'team-form-dark');
@@ -203,6 +204,6 @@ void main() {
     await tap(tester, find.text('Add User'));
     await shot(tester, 'user-form-dark');
     await tapAndSettle(tester, find.text('Cancel'));
-    await theme(tester, 'System');
-  });
+    await setTheme(tester, 'System');
+  }, skip: !kCreates);
 }

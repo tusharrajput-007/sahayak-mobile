@@ -48,6 +48,9 @@ const kTeamAgencies = [
   Option('OTHER', 'Other'),
 ];
 
+const kTeamNameLength = 150;
+const kBaseNameLength = 200;
+
 // Auto-notify rules
 const kMaxRules = 20;
 const kMaxLevel = 3;

@@ -56,7 +56,7 @@ class MinutesItem extends StatelessWidget {
                 if (item.origin == 'MANUAL')
                   MutedText(
                     kSuggestionOriginLabels['MANUAL']!,
-                    style: kTextXs.copyWith(fontSize: 11),
+                    style: kText2xs,
                   ),
                 if (item.isAction) _ownerAndDue(c),
                 if (problem != null)

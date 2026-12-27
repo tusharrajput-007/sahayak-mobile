@@ -7,17 +7,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/forms/selects.dart';
+import 'package:sahayak_mobile/components/map/map_buttons.dart';
+import 'package:sahayak_mobile/components/map/map_credit.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
 import 'package:sahayak_mobile/constants.dart';
 import 'package:sahayak_mobile/models/option.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
-import 'package:sahayak_mobile/utils/open_link.dart';
 
-const _india = LatLng(22.5, 82.5);
-const _startZoom = 5.0;
 const _pinZoom = 11.0;
-const _minZoom = 4.0;
 const _maxZoom = 18.0;
 const _height = 280.0;
 const _buttonSize = 36.0;
@@ -155,7 +153,7 @@ class _LocationPickerState extends State<LocationPicker> {
 
   void _zoomBy(double step) => _map.move(
     _map.camera.center,
-    (_map.camera.zoom + step).clamp(_minZoom, _maxZoom),
+    (_map.camera.zoom + step).clamp(kMapMinZoom, _maxZoom),
   );
 
   @override
@@ -209,7 +207,15 @@ class _LocationPickerState extends State<LocationPicker> {
           child: Stack(
             children: [
               Semantics(label: widget.label, child: _buildMap(c)),
-              Positioned(left: 10, top: 10, child: _ZoomButtons(_zoomBy)),
+              Positioned(
+                left: 10,
+                top: 10,
+                child: MapButtons(
+                  size: _buttonSize,
+                  onZoomIn: () => _zoomBy(1),
+                  onZoomOut: () => _zoomBy(-1),
+                ),
+              ),
             ],
           ),
         ),
@@ -222,9 +228,9 @@ class _LocationPickerState extends State<LocationPicker> {
     return FlutterMap(
       mapController: _map,
       options: MapOptions(
-        initialCenter: widget.value ?? _india,
-        initialZoom: widget.value == null ? _startZoom : _pinZoom,
-        minZoom: _minZoom,
+        initialCenter: widget.value ?? kMapCenter,
+        initialZoom: widget.value == null ? kMapZoom : _pinZoom,
+        minZoom: kMapMinZoom,
         maxZoom: _maxZoom,
         backgroundColor: c.muted,
         backgroundGridOptions: null,
@@ -248,7 +254,7 @@ class _LocationPickerState extends State<LocationPicker> {
               ),
             ],
           ),
-        const _MapCredit(),
+        const MapCredit(),
       ],
     );
   }
@@ -302,80 +308,6 @@ class _Pin extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: const SizedBox.square(dimension: 8),
-        ),
-      ),
-    );
-  }
-}
-
-class _ZoomButtons extends StatelessWidget {
-  final ValueChanged<double> onZoom;
-
-  const _ZoomButtons(this.onZoom);
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: context.colors.card,
-    clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(
-      side: BorderSide(color: context.colors.border),
-      borderRadius: BorderRadius.circular(kRadiusLg),
-    ),
-    child: SizedBox(
-      width: _buttonSize,
-      child: Column(
-        children: [
-          _button('Zoom in', LucideIcons.plus, 1),
-          const Divider(),
-          _button('Zoom out', LucideIcons.minus, -1),
-        ],
-      ),
-    ),
-  );
-
-  Widget _button(String label, IconData icon, double step) => Tooltip(
-    message: label,
-    child: Semantics(
-      button: true,
-      child: InkWell(
-        onTap: () => onZoom(step),
-        child: SizedBox.square(
-          dimension: _buttonSize,
-          child: Icon(icon, size: 14),
-        ),
-      ),
-    ),
-  );
-}
-
-/// OpenStreetMap asks for this on every map.
-class _MapCredit extends StatelessWidget {
-  const _MapCredit();
-
-  @override
-  Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 11, height: 1.4, color: kMapCreditColor);
-    return Align(
-      alignment: Alignment.bottomRight,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => openLink(kMapCreditUrl),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          color: Colors.white.withValues(alpha: 0.8),
-          child: Text.rich(
-            TextSpan(
-              text: '© ',
-              style: style,
-              children: [
-                TextSpan(
-                  text: 'OpenStreetMap',
-                  style: style.colored(kMapCreditLinkColor),
-                ),
-                const TextSpan(text: ' contributors'),
-              ],
-            ),
-          ),
         ),
       ),
     );

@@ -51,7 +51,7 @@ void showToast(
 }
 
 void showErrorToast(Object error) =>
-    showToast(errorText(error), kind: ToastKind.error);
+    showToast(errorDetail(error), kind: ToastKind.error);
 
 void _dismiss(_Toast toast) =>
     _toasts.value = [..._toasts.value.where((t) => t != toast)];

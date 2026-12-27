@@ -44,7 +44,7 @@ class _MinutesCardState extends State<MinutesCard> {
       await _query.show(api.post('/meeting-suggestions/$path', body));
       showToast(done);
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     } finally {
       if (mounted) setState(() => _isDeciding = false);
     }

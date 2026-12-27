@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sahayak_mobile/components/forms/app_field.dart';
 import 'package:sahayak_mobile/components/forms/app_form.dart';
 import 'package:sahayak_mobile/components/forms/toggles.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
-import 'package:sahayak_mobile/screens/masters/widgets/bare_field.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
 /// A checkbox of a form with a help text under its label.
@@ -25,9 +25,10 @@ class CheckboxField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => BareField(
+  Widget build(BuildContext context) => AppField(
     form: form,
     name: name,
+    label: null,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

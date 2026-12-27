@@ -41,6 +41,7 @@ Future<String?> openMeetingForm(
           MeetingDraft.create(incident: incident, startNow: startNow),
         )
       : _MeetingLoader(meetingId),
+  wideWidth: kMeetingSheetWidth,
 );
 
 /// Fetches the meeting to edit, then shows the form.
@@ -122,7 +123,7 @@ class _MeetingFormState extends State<_MeetingForm> {
     'videoLink': () => _draft.linkError(
       isAutomatic: _accounts.isAutomatic(_draft.videoProvider),
     ),
-  });
+  }, values: () => _draft.values);
 
   bool _allStates = false;
   bool _saving = false;
@@ -355,7 +356,7 @@ class _MeetingFormState extends State<_MeetingForm> {
           label: 'Title / Agenda',
           required: true,
           controller: _title,
-          maxLength: 255,
+          maxLength: kMeetingTitleLength,
           hint: 'e.g. Cyclone preparedness review',
           capitalization: TextCapitalization.sentences,
         ),

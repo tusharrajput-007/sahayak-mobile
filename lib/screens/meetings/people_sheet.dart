@@ -7,6 +7,7 @@ import 'package:sahayak_mobile/components/forms/selects.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
 import 'package:sahayak_mobile/components/toast.dart';
 import 'package:sahayak_mobile/models/meeting.dart';
+import 'package:sahayak_mobile/screens/meetings/meetings_constants.dart';
 import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/services/live_query.dart';
 import 'package:sahayak_mobile/services/lookups.dart';
@@ -36,6 +37,7 @@ Future<void> showPeopleSheet(
       );
     },
   ),
+  wideWidth: kPeopleSheetWidth,
 );
 
 class _InviteeList extends StatelessWidget {
@@ -165,7 +167,7 @@ class _AddPersonState extends State<_AddPerson> {
       widget.query.setData(MeetingRoom.fromJson(result['room']));
       widget.onChanged();
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

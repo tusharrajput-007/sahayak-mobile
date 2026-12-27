@@ -5,11 +5,11 @@ import 'package:sahayak_mobile/components/badges.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
 import 'package:sahayak_mobile/components/toast.dart';
 import 'package:sahayak_mobile/models/war_room.dart';
+import 'package:sahayak_mobile/screens/tasks/task_reminder.dart';
 import 'package:sahayak_mobile/screens/war_room/panel_widgets.dart';
 import 'package:sahayak_mobile/screens/war_room/reminders.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_constants.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_links.dart';
-import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
@@ -122,13 +122,16 @@ class _AttentionRowState extends State<_AttentionRow> {
     setState(() => _isBusy = true);
     try {
       await switch (item.actionType) {
-        'remind' => remindTaskOwner(item.actionTarget),
+        'remind' => remindTaskOwner(
+          item.actionTarget,
+          sentText: (owner) => 'Reminder sent to $owner',
+        ),
         'recall' => remindNotJoined(item.actionTarget),
         _ => remindLateDistricts(item.actionTarget),
       };
       onDone();
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     }
     if (mounted) setState(() => _isBusy = false);
   }

@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/forms/app_text_input.dart';
+import 'package:sahayak_mobile/constants.dart';
 import 'package:sahayak_mobile/models/meeting.dart';
 import 'package:sahayak_mobile/screens/meetings/meeting_draft.dart';
 import 'package:sahayak_mobile/screens/meetings/removable_chip.dart';
@@ -72,7 +73,7 @@ class _GuestsFieldState extends State<GuestsField> {
         label: 'Guest mobile',
         hint: 'Mobile (optional)',
         keyboardType: TextInputType.phone,
-        maxLength: 10,
+        maxLength: kMobileLength,
       ),
       AppButton(
         'Add guest',

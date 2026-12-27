@@ -1,6 +1,7 @@
 import 'package:sahayak_mobile/models/incident.dart';
 import 'package:sahayak_mobile/models/meeting.dart';
 import 'package:sahayak_mobile/screens/meetings/meetings_constants.dart';
+import 'package:sahayak_mobile/utils/email_rule.dart';
 import 'package:sahayak_mobile/utils/format.dart';
 
 /// The values and rules of the meeting form. Days are 'yyyy-MM-dd' and times 'HH:mm', in IST.
@@ -64,6 +65,28 @@ class MeetingDraft {
     startTime = start.time;
     _setEnd(record.endAt);
   }
+
+  /// Everything a person can change, to see whether something did.
+  List<Object?> get values => [
+    startNow,
+    startDate,
+    startTime,
+    endDate,
+    endTime,
+    title.trim(),
+    incidentId,
+    stateId,
+    disasterTypeId,
+    teamId,
+    editorUserId,
+    notifyEmail,
+    notifySms,
+    notifyWhatsapp,
+    videoProvider,
+    videoLink.trim(),
+    (memberIds.toList()..sort()).join(','),
+    for (final guest in guests) '${guest.toJson()}',
+  ];
 
   static const _defaultDuration = Duration(minutes: kDefaultMeetingMinutes);
 
@@ -158,11 +181,6 @@ class MeetingDraft {
   };
 }
 
-// The website's rule for an email address
-final _email = RegExp(
-  r"^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$",
-  caseSensitive: false,
-);
 final _mobile = RegExp(r'^[6-9]\d{9}$');
 
 /// Checks a guest typed into the form: the guest, or the first error.
@@ -176,9 +194,7 @@ final _mobile = RegExp(r'^[6-9]\d{9}$');
   name = name.trim();
   mobile = mobile.trim();
   final error = switch (null) {
-    _ when email.isEmpty => 'Email is required.',
-    _ when email.length > 191 => 'Email must be at most 191 characters.',
-    _ when !_email.hasMatch(email) => 'Enter a valid email address.',
+    _ when emailError(email) != null => emailError(email),
     _ when name.length > 150 => 'Name must be at most 150 characters.',
     _ when mobile.isNotEmpty && !_mobile.hasMatch(mobile) =>
       'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.',

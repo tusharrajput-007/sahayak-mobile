@@ -63,6 +63,16 @@ const kSortMenuWidth = 200.0;
 /// The longest search text the server accepts.
 const kSearchMaxLength = 100;
 
+// The longest texts the server accepts
+const kMasterNameLength = 100;
+const kLgdCodeLength = 10;
+const kStateCodeLength = 3;
+const kDistrictCodeLength = 5;
+const kDisasterCodeLength = 5;
+const kDepartmentNameLength = 150;
+const kTeamTypeNameLength = 50;
+const kTeamTypeFullNameLength = 150;
+
 /// States shown on a department before "+N more".
 const kMaxBadges = 3;
 

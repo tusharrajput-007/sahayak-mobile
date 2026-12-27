@@ -5,7 +5,9 @@ import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/app_dialog.dart';
 import 'package:sahayak_mobile/components/forms/app_field.dart';
 import 'package:sahayak_mobile/components/forms/app_text_input.dart';
+import 'package:sahayak_mobile/components/forms/labeled_field.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
+import 'package:sahayak_mobile/components/saves_in_place.dart';
 import 'package:sahayak_mobile/components/toast.dart';
 import 'package:sahayak_mobile/screens/war_room/one_time_code_field.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_constants.dart';
@@ -24,15 +26,14 @@ class AuthenticatorSetupDialog extends StatefulWidget {
       _AuthenticatorSetupDialogState();
 }
 
-class _AuthenticatorSetupDialogState extends State<AuthenticatorSetupDialog> {
+class _AuthenticatorSetupDialogState extends State<AuthenticatorSetupDialog>
+    with SavesInPlace {
   final _password = TextEditingController();
   final _code = TextEditingController();
 
   /// The setup key and the link that opens the authenticator app with it.
   ({String key, String uri})? _account;
-  bool _isBusy = false;
   bool _isCopied = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -41,20 +42,7 @@ class _AuthenticatorSetupDialogState extends State<AuthenticatorSetupDialog> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
-    setState(() {
-      _isBusy = true;
-      _error = null;
-    });
-    try {
-      await action();
-    } catch (e) {
-      _error = errorDetail(e);
-    }
-    if (mounted) setState(() => _isBusy = false);
-  }
-
-  Future<void> _start() => _run(() async {
+  Future<void> _start() => save(() async {
     final setup = await api.post('/auth/authenticator/setup', {
       'password': _password.text,
     });
@@ -63,7 +51,7 @@ class _AuthenticatorSetupDialogState extends State<AuthenticatorSetupDialog> {
     _password.clear();
   });
 
-  Future<void> _confirm() => _run(() async {
+  Future<void> _confirm() => saveAndClose(() async {
     await api.post('/auth/authenticator/confirm', {'code': _code.text});
     // The app's user now has an authenticator
     api.onSession?.call(await api.get('/auth/me'));
@@ -71,8 +59,6 @@ class _AuthenticatorSetupDialogState extends State<AuthenticatorSetupDialog> {
       'Authenticator app set up. You can now use its code when asked for a '
       'one-time code.',
     );
-    // Cancel may have closed it already: a second pop would close the dialog below
-    if (mounted && ModalRoute.of(context)!.isCurrent) Navigator.pop(context);
   });
 
   Future<void> _copyKey(String key) async {
@@ -90,8 +76,7 @@ class _AuthenticatorSetupDialogState extends State<AuthenticatorSetupDialog> {
       ..._buildInstall(),
       ..._buildAccount(),
       ..._buildCode(),
-      if (_error != null)
-        Text(_error!, style: kTextSm.colored(context.colors.destructive)),
+      if (saveError != null) ErrorLine(saveError!),
     ],
   );
 
@@ -212,7 +197,7 @@ class _AuthenticatorSetupDialogState extends State<AuthenticatorSetupDialog> {
   Widget _buildButtons(String label, VoidCallback? onPressed) => Wrap(
     spacing: 8,
     children: [
-      AppButton(label, busy: _isBusy, onPressed: onPressed),
+      AppButton(label, busy: isSaving, onPressed: onPressed),
       AppButton(
         'Cancel',
         kind: ButtonKind.ghost,

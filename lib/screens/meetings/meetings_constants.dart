@@ -13,6 +13,7 @@ const kMeetingStatusLabels = {
 };
 
 const kDefaultMeetingMinutes = 60;
+const kMeetingTitleLength = 255;
 
 /// How a video provider and its link are named in the form and its messages.
 class VideoProvider {
@@ -148,3 +149,7 @@ const kSuggestionOriginLabels = {
 const kDrafterLabels = {'AI': 'AI draft', 'DEMO': 'Demo suggestions'};
 const kSuggestionTextLength = 1000;
 const kRejectReasonLength = 500;
+
+// Side panels on a wide screen
+const kMeetingSheetWidth = 760.0;
+const kPeopleSheetWidth = 448.0;

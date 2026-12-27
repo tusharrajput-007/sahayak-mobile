@@ -216,7 +216,7 @@ class _DistrictPanelState extends State<DistrictPanel> {
         ScrollBox.child(
           maxHeight: kPanelListHeight,
           child: EqualRows(
-            columns: MediaQuery.sizeOf(context).width >= kWideScreen ? 2 : 1,
+            columns: MediaQuery.sizeOf(context).width >= kWideWidth ? 2 : 1,
             children: [
               for (final task in details.tasks)
                 TaskCardView(task: task, onTap: () => _openTask(task.id)),

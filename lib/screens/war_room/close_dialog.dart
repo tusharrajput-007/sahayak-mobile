@@ -6,6 +6,7 @@ import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/app_dialog.dart';
 import 'package:sahayak_mobile/components/forms/app_field.dart';
 import 'package:sahayak_mobile/components/forms/app_text_input.dart';
+import 'package:sahayak_mobile/components/forms/labeled_field.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
 import 'package:sahayak_mobile/components/skeleton.dart';
 import 'package:sahayak_mobile/components/toast.dart';
@@ -145,7 +146,7 @@ class _CloseDialogState extends State<CloseDialog> {
       actions: _isCodeStep ? _codeActions() : _checkActions(),
       children: [
         _isCodeStep ? _buildCodeStep() : _buildCheckStep(),
-        if (error != null) _ErrorLine(_errorMessage(error)),
+        if (error != null) ErrorLine(_errorMessage(error)),
       ],
     );
   }
@@ -179,7 +180,7 @@ class _CloseDialogState extends State<CloseDialog> {
 
   Widget _buildCheckStep() {
     final check = _check.data;
-    if (_check.error != null) return _ErrorLine(errorText(_check.error!));
+    if (_check.error != null) return ErrorLine(errorText(_check.error!));
     if (check == null) return const Skeleton(height: 80);
     if (!check.anyOpen) {
       return Column(
@@ -223,7 +224,7 @@ class _CloseDialogState extends State<CloseDialog> {
     label: label,
     hint: hint,
     lines: lines,
-    maxLength: 500,
+    maxLength: kCloseReasonLength,
     showCount: false,
     autofocus: autofocus,
     onChanged: (_) => setState(() {}),
@@ -264,18 +265,6 @@ class _CloseDialogState extends State<CloseDialog> {
       ),
     );
   }
-}
-
-class _ErrorLine extends StatelessWidget {
-  final String message;
-
-  const _ErrorLine(this.message);
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Text(message, style: kTextSm.colored(context.colors.destructive)),
-  );
 }
 
 /// The amber box with what is still open.

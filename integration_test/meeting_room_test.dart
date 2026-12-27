@@ -13,8 +13,8 @@ import 'package:sahayak_mobile/services/api.dart';
 import 'helper.dart';
 import 'meetings_steps.dart';
 
-// Plays one simulated meeting. The AI that drafts its minutes costs money: do not run this
-// test more often than needed.
+// Plays one simulated meeting. The AI that drafts its minutes costs money, so it needs
+// --dart-define=PAID_AI=true.
 
 const _title = 'TEST- app live meeting';
 
@@ -162,5 +162,5 @@ void main() {
     await screenshot(tester, 'meetings/editor-dark');
     await tapAndSettle(tester, inDialog(button('Cancel')));
     await setTheme(tester, 'System');
-  });
+  }, skip: !kPaidAi);
 }

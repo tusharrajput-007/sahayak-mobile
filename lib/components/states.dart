@@ -34,13 +34,11 @@ class EmptyState extends StatelessWidget {
 }
 
 class ErrorState extends StatelessWidget {
-  final String title;
   final String message;
   final VoidCallback? onRetry;
 
   const ErrorState({
     super.key,
-    this.title = 'Could not load this',
     this.message = kSomethingWentWrong,
     this.onRetry,
   });
@@ -50,7 +48,7 @@ class ErrorState extends StatelessWidget {
     icon: LucideIcons.triangleAlert,
     iconColor: context.colors.destructiveSoftForeground,
     circleColor: context.colors.destructiveSoft,
-    title: title,
+    title: 'Could not load this',
     description: message,
     action: onRetry == null
         ? null

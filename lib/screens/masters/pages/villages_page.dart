@@ -163,7 +163,7 @@ class _VillageFormState extends State<VillageForm> {
         label: 'Name',
         controller: _name,
         required: true,
-        maxLength: 100,
+        maxLength: kMasterNameLength,
         hint: 'e.g. Demo Village',
       ),
       AppTextField(
@@ -171,7 +171,7 @@ class _VillageFormState extends State<VillageForm> {
         name: 'lgdCode',
         label: 'LGD code',
         controller: _lgdCode,
-        maxLength: 10,
+        maxLength: kLgdCodeLength,
         help: 'Village code from LGD.',
         keyboardType: TextInputType.number,
       ),

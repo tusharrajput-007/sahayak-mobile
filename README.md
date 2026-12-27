@@ -65,6 +65,15 @@ adb shell run-as com.velsof.sahayak_mobile sh -c "'mkdir -p files; cat > files/t
 fvm flutter drive --driver=test_driver/integration_test.dart --target=integration_test/shell_test.dart
 ```
 
+Every test refuses to run unless `API_BASE_URL` is an internal test site. What they do there:
+
+| Test | On the server | Needs |
+|---|---|---|
+| `shell`, `login`, `war_room`, `tasks` | log in and read; writes get invented answers | |
+| `meetings` | the same; with the flag it makes two `TEST-` meetings and cancels them | `--dart-define=CREATE=true` |
+| `masters`, then `masters_people` | make, change and disable `TEST-` records, which cannot be deleted | `--dart-define=CREATE=true` |
+| `meeting_room` | plays one simulated meeting, which uses the **paid AI**, and emails its minutes to the test login | `--dart-define=PAID_AI=true` |
+
 `login.txt` has the email on line 1 and the password on line 2. Keep it outside the project.
 
 ## Credits

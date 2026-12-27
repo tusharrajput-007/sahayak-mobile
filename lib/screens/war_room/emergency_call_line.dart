@@ -7,7 +7,6 @@ import 'package:sahayak_mobile/components/toast.dart';
 import 'package:sahayak_mobile/models/war_room.dart';
 import 'package:sahayak_mobile/navigation.dart';
 import 'package:sahayak_mobile/screens/war_room/reminders.dart';
-import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
@@ -55,7 +54,7 @@ class _EmergencyCallLineState extends State<EmergencyCallLine> {
       await remindNotJoined(widget.incidentId);
       if (mounted) widget.onChanged();
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     }
     if (mounted) setState(() => _isBusy = false);
   }

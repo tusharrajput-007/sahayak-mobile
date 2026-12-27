@@ -132,7 +132,7 @@ class _DistrictFormState extends State<DistrictForm> {
         label: 'Name',
         controller: _name,
         required: true,
-        maxLength: 100,
+        maxLength: kMasterNameLength,
         hint: 'e.g. Dhemaji',
       ),
       AppTextField(
@@ -141,7 +141,7 @@ class _DistrictFormState extends State<DistrictForm> {
         label: 'Code',
         controller: _code,
         required: true,
-        maxLength: 5,
+        maxLength: kDistrictCodeLength,
         hint: 'e.g. DMJ',
         help: '2–5 letters or digits, unique in the state.',
         capitalization: TextCapitalization.characters,
@@ -151,7 +151,7 @@ class _DistrictFormState extends State<DistrictForm> {
         name: 'lgdCode',
         label: 'LGD code',
         controller: _lgdCode,
-        maxLength: 10,
+        maxLength: kLgdCodeLength,
         keyboardType: TextInputType.number,
       ),
       AppTextField(

@@ -4,17 +4,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
+import 'package:sahayak_mobile/constants.dart';
 import 'package:sahayak_mobile/main.dart' as app;
 
 // Copied onto the emulator before the run (see README): line 1 the email, line 2 the password.
-const _loginFile = '/data/data/com.velsof.sahayak_mobile/files/test-login';
+const kLoginFile = '/data/data/com.velsof.sahayak_mobile/files/test-login';
+
+// What a test may do on the server only when asked for, e.g. --dart-define=CREATE=true
+const kCreates = bool.fromEnvironment(
+  'CREATE',
+); // makes or changes TEST- records
+const kPaidAi = bool.fromEnvironment(
+  'PAID_AI',
+); // plays a meeting that the paid AI follows
+
+/// These tests log in, and some save: never on the real site.
+void requireTestServer() {
+  final host = Uri.parse(kApiBaseUrl).host;
+  if (!host.contains('.internal.')) fail('$host is not a test server');
+}
 
 /// Starts the app and logs in when no saved login is left from the last run.
 Future<void> startLoggedIn(WidgetTester tester) async {
+  requireTestServer();
   await app.main();
   await waitFor(tester, _loginOrShell);
 
-  final file = File(_loginFile);
+  final file = File(kLoginFile);
   if (find.byTooltip('Toggle sidebar').evaluate().isEmpty) {
     final [email, password, ...] = file.readAsLinesSync();
     // Not enterText: a failure there would print the text
@@ -59,6 +75,11 @@ Future<void> settle(WidgetTester tester) async {
 Future<void> tapAndSettle(WidgetTester tester, Finder target) async {
   await tester.tap(target);
   await settle(tester);
+}
+
+Future<void> setTheme(WidgetTester tester, String name) async {
+  await tapAndSettle(tester, find.byTooltip('Theme'));
+  await tapAndSettle(tester, find.text(name));
 }
 
 bool _canCapture = false;

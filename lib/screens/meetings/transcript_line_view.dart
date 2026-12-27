@@ -7,7 +7,6 @@ import 'package:sahayak_mobile/theme/app_theme.dart';
 import 'package:sahayak_mobile/utils/format.dart';
 
 const _padding = EdgeInsets.symmetric(horizontal: 8, vertical: 6);
-const _tiny = TextStyle(fontSize: 11, height: 1.5, letterSpacing: 0);
 final _spoken = kTextSm.copyWith(height: 1.375);
 final _original = kTextXs.copyWith(height: 1.375);
 
@@ -82,7 +81,9 @@ class TranscriptLineView extends StatelessWidget {
               translating.contains(line.language)
                   ? 'translating…'
                   : 'not translated',
-              style: _tiny.copyWith(fontStyle: FontStyle.italic).colored(muted),
+              style: kText2xs
+                  .copyWith(fontStyle: FontStyle.italic)
+                  .colored(muted),
             ),
           if (line.rawText != null)
             _AsCaptured(
@@ -212,13 +213,7 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 10,
-          height: 1.5,
-          letterSpacing: 0,
-          fontWeight: FontWeight.w500,
-          color: color,
-        ),
+        style: kText3xs.medium.copyWith(height: 1.5, color: color),
       ),
     ),
   );
@@ -266,7 +261,7 @@ class _AsCaptured extends StatelessWidget {
                     ],
                   ),
                 )
-              : Text('as captured', style: _tiny.colored(muted)),
+              : Text('as captured', style: kText2xs.colored(muted)),
         ),
       ),
     );

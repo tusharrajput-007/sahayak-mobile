@@ -145,7 +145,6 @@ class AppTextField extends StatelessWidget {
   final int? maxLength;
   final int lines;
   final bool isPassword;
-  final bool enabled;
   final VoidCallback? onSubmitted;
 
   const AppTextField({
@@ -164,7 +163,6 @@ class AppTextField extends StatelessWidget {
     this.maxLength,
     this.lines = 1,
     this.isPassword = false,
-    this.enabled = true,
     this.onSubmitted,
   });
 
@@ -187,7 +185,6 @@ class AppTextField extends StatelessWidget {
       maxLength: maxLength,
       lines: lines,
       isPassword: isPassword,
-      enabled: enabled,
       onChanged: (_) => form.changed(name),
       onSubmitted: onSubmitted,
     ),

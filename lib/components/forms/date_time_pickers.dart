@@ -10,23 +10,17 @@ import 'package:sahayak_mobile/theme/app_theme.dart';
 import 'package:sahayak_mobile/utils/format.dart';
 import 'package:sahayak_mobile/utils/time_of_day.dart';
 
-/// An India calendar day as 'yyyy-MM-dd'; '' = empty. Days outside [min] to [max] are off.
+/// An India calendar day as 'yyyy-MM-dd'; '' = empty. Days before [min] are off.
 class DateInput extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChanged;
   final String? min;
-  final String? max;
-  final bool clearable;
-  final bool enabled;
 
   const DateInput({
     super.key,
     required this.value,
     required this.onChanged,
     this.min,
-    this.max,
-    this.clearable = false,
-    this.enabled = true,
   });
 
   Future<void> _open(BuildContext context) async {
@@ -44,7 +38,6 @@ class DateInput extends StatelessWidget {
           child: Calendar(
             selected: value,
             min: min,
-            max: max,
             onPicked: (day) => Navigator.pop(context, day),
           ),
         ),
@@ -58,8 +51,7 @@ class DateInput extends StatelessWidget {
     text: value.isEmpty ? null : formatDay(value),
     placeholder: 'dd-mmm-yyyy',
     leadingIcon: LucideIcons.calendarDays,
-    onTap: enabled ? () => _open(context) : null,
-    onClear: clearable ? () => onChanged('') : null,
+    onTap: () => _open(context),
   );
 }
 
@@ -74,7 +66,6 @@ class TimeInput extends StatelessWidget {
   final String? start;
   final int dayOffset;
   final bool clearable;
-  final bool enabled;
 
   const TimeInput({
     super.key,
@@ -83,7 +74,6 @@ class TimeInput extends StatelessWidget {
     this.start,
     this.dayOffset = 0,
     this.clearable = false,
-    this.enabled = true,
   });
 
   Future<void> _open(BuildContext context) async {
@@ -111,7 +101,7 @@ class TimeInput extends StatelessWidget {
     text: value.isEmpty ? null : formatTimeOfDay(value),
     placeholder: 'hh:mm AM/PM',
     leadingIcon: LucideIcons.clock,
-    onTap: enabled ? () => _open(context) : null,
+    onTap: () => _open(context),
     onClear: clearable ? () => onChanged('') : null,
   );
 }

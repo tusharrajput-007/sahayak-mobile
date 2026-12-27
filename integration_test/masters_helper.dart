@@ -19,11 +19,6 @@ const kUser = 'TEST- Mobile User';
 const kTeam = 'TEST- Mobile Team';
 const kIrsPost = 'TEST- Mobile Post';
 
-Future<void> theme(WidgetTester tester, String name) async {
-  await tapAndSettle(tester, find.byTooltip('Theme'));
-  await tapAndSettle(tester, find.text(name));
-}
-
 Future<void> open(WidgetTester tester, String tab) async {
   GoRouter.of(tester.element(find.byType(AppPage))).go('/masters/$tab');
   await tester.pump(const Duration(milliseconds: 500));

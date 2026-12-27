@@ -11,13 +11,13 @@ import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/spinner.dart';
 import 'package:sahayak_mobile/constants.dart';
 import 'package:sahayak_mobile/main.dart' as app;
+import 'package:sahayak_mobile/screens/war_room/war_room_screen.dart';
 import 'package:sahayak_mobile/services/api.dart';
 
 import 'helper.dart';
 
 const _wrongPassword = 'Email or password is incorrect.';
 const _checkFields = 'Please check the highlighted fields.';
-const _loginFile = '/data/data/com.velsof.sahayak_mobile/files/test-login';
 
 final _button = find.widgetWithText(AppButton, 'Log in');
 final _email = find.byType(TextField).first;
@@ -38,11 +38,6 @@ http.Response _error(
   status,
   headers: {'content-type': 'application/json'},
 );
-
-Future<void> _chooseTheme(WidgetTester tester, String name) async {
-  await tapAndSettle(tester, find.byTooltip('Theme'));
-  await tapAndSettle(tester, find.text(name));
-}
 
 /// Waits for the keyboard first: it sends back the old text when it opens.
 Future<void> _type(WidgetTester tester, Finder field, String text) async {
@@ -81,6 +76,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('login page', (tester) async {
+    requireTestServer();
     // Wrong logins would lock the account, so they never reach the server. "Offline" at the
     // start opens the login page and keeps a login that is saved on the phone.
     final realClient = api.client;
@@ -99,7 +95,7 @@ void main() {
 
     for (final theme in ['Light', 'Dark']) {
       final name = 'login/${theme.toLowerCase()}';
-      await _chooseTheme(tester, theme);
+      await setTheme(tester, theme);
       await screenshot(tester, '$name-start');
       await tapAndSettle(tester, find.byTooltip('Theme'));
       await screenshot(tester, '$name-theme-menu');
@@ -173,10 +169,10 @@ void main() {
       await _restart(tester);
       await waitFor(tester, _button);
     }
-    await _chooseTheme(tester, 'System');
+    await setTheme(tester, 'System');
 
     // The real server, with the right login only
-    final file = File(_loginFile);
+    final file = File(kLoginFile);
     final login = file.readAsLinesSync();
     api.client = realClient;
     await _logIn(tester, login);
@@ -192,7 +188,7 @@ void main() {
 
     await _logIn(tester, login);
     // Not Masters: a chosen logout forgets the page
-    expect(find.text('The live picture of the incident.'), findsOneWidget);
+    expect(find.byType(WarRoomScreen), findsOneWidget);
     await screenshot(tester, 'login/after-second-login');
     file.deleteSync();
 

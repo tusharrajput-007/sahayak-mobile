@@ -25,5 +25,6 @@ const kVillageSearchMin = 2;
 /// States shown on a user before "+N".
 const kMaxUserStates = 2;
 
+const kUserNameLength = 150;
 const kPasswordMinLength = 10;
 const kPasswordMaxLength = 72;

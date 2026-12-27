@@ -37,7 +37,7 @@ class _TeamStatusControlState extends State<TeamStatusControl> {
       showToast('${team['name']}: ${labelOf(kTeamStatuses, team['opStatus'])}');
       widget.onChanged();
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     }
     if (mounted) setState(() => _busy = false);
   }

@@ -3,9 +3,11 @@ import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/app_dialog.dart';
 import 'package:sahayak_mobile/components/forms/app_field.dart';
 import 'package:sahayak_mobile/components/forms/app_text_input.dart';
+import 'package:sahayak_mobile/components/forms/labeled_field.dart';
+import 'package:sahayak_mobile/components/saves_in_place.dart';
 import 'package:sahayak_mobile/components/toast.dart';
+import 'package:sahayak_mobile/screens/war_room/war_room_constants.dart';
 import 'package:sahayak_mobile/services/api.dart';
-import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
 /// Pops true when the name was changed.
@@ -19,14 +21,12 @@ class RenameDialog extends StatefulWidget {
   State<RenameDialog> createState() => _RenameDialogState();
 }
 
-class _RenameDialogState extends State<RenameDialog> {
+class _RenameDialogState extends State<RenameDialog> with SavesInPlace {
   late final _name = TextEditingController(text: widget.name);
-  bool _isSaving = false;
-  String? _error;
 
   String get _newName => _name.text.trim();
   bool get _canSave =>
-      !_isSaving && _newName.length >= 3 && _newName != widget.name;
+      !isSaving && _newName.length >= 3 && _newName != widget.name;
 
   @override
   void dispose() {
@@ -36,21 +36,11 @@ class _RenameDialogState extends State<RenameDialog> {
 
   Future<void> _save() async {
     if (!_canSave) return;
-    setState(() {
-      _isSaving = true;
-      _error = null;
-    });
-    try {
+    await saveAndClose(() async {
       await api.patch('/incidents/${widget.incidentId}', {'name': _newName});
       showToast('Incident name changed.');
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isSaving = false;
-        _error = errorDetail(e);
-      });
-    }
+      return true;
+    });
   }
 
   @override
@@ -59,17 +49,17 @@ class _RenameDialogState extends State<RenameDialog> {
     description:
         'Everyone sees the new name at once. The incident ID and messages '
         'already sent keep the old name.',
-    busy: _isSaving,
+    busy: isSaving,
     actions: [
       AppButton(
         'Save name',
-        busy: _isSaving,
+        busy: isSaving,
         onPressed: _canSave ? _save : null,
       ),
       AppButton(
         'Cancel',
         kind: ButtonKind.outline,
-        onPressed: _isSaving ? null : () => Navigator.pop(context),
+        onPressed: isSaving ? null : () => Navigator.pop(context),
       ),
     ],
     children: [
@@ -81,16 +71,12 @@ class _RenameDialogState extends State<RenameDialog> {
           AppTextInput(
             controller: _name,
             label: 'Incident name',
-            maxLength: 200,
+            maxLength: kIncidentNameLength,
             autofocus: true,
             onChanged: (_) => setState(() {}),
             onSubmitted: _save,
           ),
-          if (_error != null)
-            Text(
-              _error!,
-              style: kTextXs.medium.colored(context.colors.destructive),
-            ),
+          if (saveError != null) ErrorLine(saveError!, style: kTextXs.medium),
         ],
       ),
     ],

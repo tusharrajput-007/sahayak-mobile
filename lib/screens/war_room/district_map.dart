@@ -1,8 +1,9 @@
 import 'package:flutter_map/flutter_map.dart' hide CircleLayer;
 import 'package:latlong2/latlong.dart' hide Path;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sahayak_mobile/components/map/map_buttons.dart';
+import 'package:sahayak_mobile/components/map/map_credit.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
 import 'package:sahayak_mobile/constants.dart';
 import 'package:sahayak_mobile/models/war_room.dart';
@@ -13,7 +14,6 @@ import 'package:sahayak_mobile/screens/war_room/war_room_constants.dart';
 import 'package:sahayak_mobile/services/session.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
-import 'package:sahayak_mobile/utils/open_link.dart';
 
 /// The map with a circle per district. Affected ones have the colour of the level, a size for
 /// their open tasks, their name and ripples.
@@ -192,10 +192,17 @@ class _DistrictMapState extends State<DistrictMap>
           top: 12,
           child: ValueListenableBuilder(
             valueListenable: _zoom,
-            builder: (context, zoom, _) => _MapButtons(
-              onZoomIn: zoom >= kMapMaxZoom ? null : () => _zoomBy(1),
-              onZoomOut: zoom <= kMapMinZoom ? null : () => _zoomBy(-1),
-              onReset: _resetView,
+            builder: (context, zoom, _) => DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(kRadiusLg),
+                boxShadow: kShadowMd,
+              ),
+              child: MapButtons(
+                size: kMapButtonSize,
+                onZoomIn: zoom >= kMapMaxZoom ? null : () => _zoomBy(1),
+                onZoomOut: zoom <= kMapMinZoom ? null : () => _zoomBy(-1),
+                onReset: _resetView,
+              ),
             ),
           ),
         ),
@@ -281,7 +288,7 @@ class _DistrictMapState extends State<DistrictMap>
         ValueListenableBuilder(
           valueListenable: lightMap,
           builder: (context, isLight, _) =>
-              isLight ? const SizedBox() : const _MapCredit(),
+              isLight ? const SizedBox() : const MapCredit(),
         ),
       ],
     );
@@ -307,102 +314,6 @@ class _DistrictMapState extends State<DistrictMap>
       ),
     );
   }
-}
-
-/// OpenStreetMap asks for this wherever its tiles are shown.
-class _MapCredit extends StatelessWidget {
-  const _MapCredit();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = kText2xs.copyWith(height: 1.4).colored(kMapCreditColor);
-    return Align(
-      alignment: Alignment.bottomRight,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => openLink(kMapCreditUrl),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          color: Colors.white.withValues(alpha: 0.8),
-          child: Text.rich(
-            TextSpan(
-              text: '© ',
-              style: style,
-              children: [
-                TextSpan(
-                  text: 'OpenStreetMap',
-                  style: style.colored(kMapCreditLinkColor),
-                ),
-                const TextSpan(text: ' contributors'),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MapButtons extends StatelessWidget {
-  final VoidCallback? onZoomIn;
-  final VoidCallback? onZoomOut;
-  final VoidCallback onReset;
-
-  const _MapButtons({
-    required this.onZoomIn,
-    required this.onZoomOut,
-    required this.onReset,
-  });
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(kRadiusLg),
-      boxShadow: kShadowMd,
-    ),
-    child: Material(
-      color: context.colors.card,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: context.colors.border),
-        borderRadius: BorderRadius.circular(kRadiusLg),
-      ),
-      child: SizedBox(
-        width: kMapButtonSize,
-        child: Column(
-          children: [
-            _button('Zoom in', LucideIcons.plus, onZoomIn),
-            const Divider(),
-            _button('Zoom out', LucideIcons.minus, onZoomOut),
-            const Divider(),
-            _button(
-              'Reset view: show all districts',
-              LucideIcons.locateFixed,
-              onReset,
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  Widget _button(String label, IconData icon, VoidCallback? onTap) => Tooltip(
-    message: label,
-    child: Semantics(
-      button: true,
-      enabled: onTap != null,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: kMapButtonSize,
-          child: Opacity(
-            opacity: onTap == null ? 0.4 : 1,
-            child: Icon(icon, size: 14),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// What the circles mean.

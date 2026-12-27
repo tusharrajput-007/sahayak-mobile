@@ -64,7 +64,6 @@ const kFileTooLarge = 'The file is larger than $kUploadMaxMb MB.';
 const kTaskFormMaxFiles = 10;
 
 // Layout of the board
-const kColumnsInRowWidth = 768.0;
 const kTaskSheetWidth = 600.0;
 const kColumnGap = 12.0;
 

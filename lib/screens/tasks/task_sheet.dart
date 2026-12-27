@@ -15,6 +15,7 @@ import 'package:sahayak_mobile/navigation.dart';
 import 'package:sahayak_mobile/screens/tasks/file_row.dart';
 import 'package:sahayak_mobile/screens/tasks/task_comments.dart';
 import 'package:sahayak_mobile/screens/tasks/task_dialogs.dart';
+import 'package:sahayak_mobile/screens/tasks/task_reminder.dart';
 import 'package:sahayak_mobile/screens/tasks/task_rules.dart';
 import 'package:sahayak_mobile/screens/tasks/tasks_constants.dart';
 import 'package:sahayak_mobile/services/api.dart';
@@ -64,7 +65,7 @@ class _TaskSheetState extends State<TaskSheet> {
     try {
       _show(await change());
     } catch (e) {
-      showToast(errorDetail(e), kind: ToastKind.error);
+      showErrorToast(e);
     }
     if (mounted) setState(() => _busy = null);
   }
@@ -83,24 +84,12 @@ class _TaskSheetState extends State<TaskSheet> {
     await _run(to, () => moveTask(task, to));
   }
 
-  Future<TaskDetail> _remind() async {
-    final json = await api.post('$_path/remind');
-    final task = TaskDetail.fromJson(json);
-    final String? via = json['remindedVia'];
-    final String? notSent = json['notSent'];
-    if (via != null) {
-      final held = notSent == null ? '' : ' ($notSent)';
-      showToast('${task.ownerName} was reminded by ${channelText(via)}$held.');
-    } else {
-      showToast(
-        notSent == null
-            ? '${task.ownerName} has no way to be reminded.'
-            : '${task.ownerName} was not reminded: $notSent.',
-        kind: ToastKind.warning,
-      );
-    }
-    return task;
-  }
+  Future<TaskDetail> _remind() async => TaskDetail.fromJson(
+    await remindTaskOwner(
+      widget.taskId,
+      sentText: (owner) => '$owner was reminded',
+    ),
+  );
 
   Future<TaskDetail?> _attach() async {
     final file = await FilePicker.pickFile();

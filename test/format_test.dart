@@ -24,14 +24,6 @@ void main() {
     expect(formatDurationShort(1500), '25 hrs');
   });
 
-  test('relative times', () {
-    String ago(Duration age) => formatRelative(late.subtract(age), now: late);
-    expect(ago(const Duration(seconds: 20)), 'just now');
-    expect(ago(const Duration(minutes: 5)), '5 min ago');
-    expect(ago(const Duration(hours: 30)), '1 day ago');
-    expect(ago(const Duration(days: 8)), '13-Jun-2026');
-  });
-
   test('typed times', () {
     expect(parseTime('10:40 pm'), '22:40');
     expect(parseTime('9p'), '21:00');

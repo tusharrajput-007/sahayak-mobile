@@ -140,7 +140,7 @@ class _DepartmentFormState extends State<DepartmentForm> {
         label: 'Name',
         controller: _name,
         required: true,
-        maxLength: 150,
+        maxLength: kDepartmentNameLength,
         hint: 'e.g. Revenue Department',
       ),
       AppField(

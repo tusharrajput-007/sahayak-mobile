@@ -43,18 +43,6 @@ String formatDuration(DateTime start, DateTime end) {
   return '${minutes ~/ 60}:${'${minutes % 60}'.padLeft(2, '0')} hrs';
 }
 
-/// "just now", "5 min ago", "3 hr ago", "2 days ago"; older than a week: the date.
-String formatRelative(DateTime moment, {DateTime? now}) {
-  final age = (now ?? DateTime.now()).difference(moment);
-  if (age.inMinutes < 1) return 'just now';
-  if (age.inMinutes < 60) return '${age.inMinutes} min ago';
-  if (age.inHours < 24) return '${age.inHours} hr ago';
-  if (age.inDays < 7) {
-    return '${age.inDays} day${age.inDays == 1 ? '' : 's'} ago';
-  }
-  return formatDate(moment);
-}
-
 /// 'yyyy-MM-dd' as "20-Jun-2026".
 String formatDay(String day) =>
     day.isEmpty ? kNoValue : _date.format(DateTime.parse(day));
@@ -73,10 +61,6 @@ String isoDay(DateTime day) => _isoDay.format(day);
 /// An India day and time as a moment (UTC). Send it with `toIso8601String()`.
 DateTime istToUtc(String day, String time) =>
     DateTime.parse('${day}T$time:00Z').subtract(kIstOffset);
-
-/// "+91 9876543210"
-String formatMobile(String? mobile) =>
-    mobile == null || mobile.isEmpty ? kNoValue : '+91 $mobile';
 
 /// Numbers are masked on every screen but the edit form: "+91 94••• ••318".
 String maskMobile(String? mobile) {

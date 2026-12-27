@@ -306,8 +306,7 @@ class _TaskColumnsState extends State<TaskColumns>
 
   // Building
 
-  bool get _sideBySide =>
-      MediaQuery.sizeOf(context).width >= kColumnsInRowWidth;
+  bool get _sideBySide => MediaQuery.sizeOf(context).width >= kColumnsWidth;
 
   @override
   Widget build(BuildContext context) {

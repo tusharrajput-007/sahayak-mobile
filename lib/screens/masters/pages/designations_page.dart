@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/navigation.dart';
+import 'package:sahayak_mobile/screens/masters/masters_constants.dart';
 import 'package:sahayak_mobile/screens/masters/name_master_form.dart';
 import 'package:sahayak_mobile/screens/masters/resource_list_page.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/list_column.dart';
@@ -30,7 +31,7 @@ class DesignationsPage extends StatelessWidget {
       name: 'name',
       label: 'Name',
       required: true,
-      maxLength: 100,
+      maxLength: kMasterNameLength,
       hint: 'e.g. Deputy Secretary',
       validator: (text) => requiredText(text, 'Designation'),
     ),

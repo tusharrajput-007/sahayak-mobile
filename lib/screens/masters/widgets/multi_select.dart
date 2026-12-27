@@ -1,14 +1,13 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
-import 'package:sahayak_mobile/components/forms/app_text_input.dart';
-import 'package:sahayak_mobile/components/forms/option_picker.dart';
+import 'package:sahayak_mobile/components/forms/picker_box.dart';
+import 'package:sahayak_mobile/components/forms/searchable_list.dart';
 import 'package:sahayak_mobile/components/forms/toggles.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
 import 'package:sahayak_mobile/models/option.dart';
 import 'package:sahayak_mobile/screens/masters/masters_constants.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/text_badge.dart';
-import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
 /// A select for several values: the chosen ones are badges in the box, the choices open from
@@ -35,17 +34,9 @@ class MultiSelect extends StatelessWidget {
     this.maxBadges = kMaxBadges,
   });
 
-  void _open(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: context.colors.card,
-    barrierColor: kOverlayColor,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusXl)),
-    ),
-    builder: (_) => _MultiPicker(
+  void _open(BuildContext context) => showListSheet<void>(
+    context,
+    (_) => _MultiPicker(
       options: options,
       values: values,
       onChanged: onChanged,
@@ -55,59 +46,32 @@ class MultiSelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final chosen = options.where((o) => values.contains(o.value)).toList();
-    return Opacity(
-      opacity: enabled ? 1 : 0.5,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(kRadiusMd),
-          boxShadow: kShadowSm,
-        ),
-        child: Material(
-          color: c.background,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(color: c.input),
-            borderRadius: BorderRadius.circular(kRadiusMd),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: enabled ? () => _open(context) : null,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: kControlHeight),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
-                spacing: 8,
+    return PickerBox(
+      text: null,
+      placeholder: placeholder,
+      trailingIcon: LucideIcons.chevronsUpDown,
+      onTap: enabled ? () => _open(context) : null,
+      child: chosen.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(0, 6, 8, 6),
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
                 children: [
-                  Expanded(
-                    child: chosen.isEmpty
-                        ? MutedText(placeholder)
-                        : Wrap(
-                            spacing: 4,
-                            runSpacing: 4,
-                            children: [
-                              for (final option in chosen.take(maxBadges))
-                                RemovableBadge(
-                                  option.label,
-                                  onRemove: () => onChanged([
-                                    ...values.where((v) => v != option.value),
-                                  ]),
-                                ),
-                              if (chosen.length > maxBadges)
-                                TextBadge('+${chosen.length - maxBadges} more'),
-                            ],
-                          ),
-                  ),
-                  Icon(
-                    LucideIcons.chevronsUpDown,
-                    color: c.foreground.withValues(alpha: 0.5),
-                  ),
+                  for (final option in chosen.take(maxBadges))
+                    RemovableBadge(
+                      option.label,
+                      onRemove: () => onChanged([
+                        ...values.where((v) => v != option.value),
+                      ]),
+                    ),
+                  if (chosen.length > maxBadges)
+                    TextBadge('+${chosen.length - maxBadges} more'),
                 ],
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -130,14 +94,7 @@ class _MultiPicker extends StatefulWidget {
 }
 
 class _MultiPickerState extends State<_MultiPicker> {
-  final _search = TextEditingController();
   late List<String> _values = widget.values;
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
 
   void _set(List<String> values) {
     setState(() => _values = values);
@@ -151,68 +108,37 @@ class _MultiPickerState extends State<_MultiPicker> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final shown = searchOptions(widget.options, _search.text);
-    return Padding(
-      padding: MediaQuery.viewInsetsOf(context), // stay above the keyboard
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => SearchableList(
+    searchHint: widget.searchHint,
+    search: (text) => searchOptions(widget.options, text),
+    rowBuilder: _row,
+    footer: _values.isEmpty ? const SizedBox() : _buildCount(),
+  );
+
+  Widget _buildCount() => Column(
+    children: [
+      const Divider(),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        child: Row(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: AppTextInput(
-                controller: _search,
-                label: widget.searchHint,
-                hint: widget.searchHint,
-                icon: LucideIcons.search,
-                onChanged: (_) => setState(() {}),
+            Expanded(
+              child: MutedText(
+                '${_values.length} selected',
+                style: kTextXs.tabular,
               ),
             ),
-            const Divider(),
-            Flexible(
-              child: shown.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('No matches.', style: kTextSm),
-                    )
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      itemCount: shown.length,
-                      itemBuilder: (_, i) => _row(shown[i]),
-                    ),
+            AppButton(
+              'Clear',
+              kind: ButtonKind.ghost,
+              size: ButtonSize.small,
+              onPressed: () => _set(const []),
             ),
-            if (_values.isNotEmpty) ...[
-              const Divider(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: MutedText(
-                        '${_values.length} selected',
-                        style: kTextXs.tabular,
-                      ),
-                    ),
-                    AppButton(
-                      'Clear',
-                      kind: ButtonKind.ghost,
-                      size: ButtonSize.small,
-                      onPressed: () => _set(const []),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ],
         ),
       ),
-    );
-  }
+    ],
+  );
 
   Widget _row(Option option) {
     final isChosen = _values.contains(option.value);

@@ -62,13 +62,8 @@ class SearchableSelect extends StatefulWidget {
   final ValueChanged<String?> onChanged;
   final String placeholder;
   final String searchHint;
-  final String emptyText;
   final bool clearable;
   final bool enabled;
-
-  /// The options are only suggestions: any typed text can be used as the value.
-  final bool allowCustom;
-  final int? maxLength;
 
   const SearchableSelect({
     super.key,
@@ -77,11 +72,8 @@ class SearchableSelect extends StatefulWidget {
     required this.onChanged,
     this.placeholder = 'Select…',
     this.searchHint = 'Search…',
-    this.emptyText = 'No matches.',
     this.clearable = false,
     this.enabled = true,
-    this.allowCustom = false,
-    this.maxLength,
   });
 
   @override
@@ -113,28 +105,17 @@ class _SearchableSelectState extends State<SearchableSelect> {
       options: _options,
       selected: widget.value,
       searchHint: widget.searchHint,
-      emptyText: widget.emptyText,
-      maxLength: widget.maxLength,
-      typed: widget.allowCustom ? _customOption : null,
     );
     if (picked != null && mounted) widget.onChanged(picked.value);
   }
 
-  Option? _customOption(String text) {
-    final isKnown = widget.options.any(
-      (o) => o.label.toLowerCase() == text.toLowerCase(),
-    );
-    return isKnown ? null : Option(text, 'Use “$text”');
-  }
-
   @override
   Widget build(BuildContext context) {
-    final known = widget.options
-        .where((o) => o.value == widget.value)
-        .firstOrNull
-        ?.label;
     return PickerBox(
-      text: known ?? (widget.allowCustom ? widget.value : null),
+      text: widget.options
+          .where((o) => o.value == widget.value)
+          .firstOrNull
+          ?.label,
       placeholder: widget.placeholder,
       trailingIcon: LucideIcons.chevronsUpDown,
       onTap: widget.enabled ? _open : null,

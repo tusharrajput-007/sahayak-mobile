@@ -85,8 +85,6 @@ class Api {
   Future<dynamic> patch(String path, [Object? body]) =>
       _write('PATCH', path, body);
 
-  Future<dynamic> put(String path, [Object? body]) => _write('PUT', path, body);
-
   Future<dynamic> delete(String path, [Object? body]) =>
       _write('DELETE', path, body);
 

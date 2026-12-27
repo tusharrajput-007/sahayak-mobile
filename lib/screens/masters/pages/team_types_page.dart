@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/navigation.dart';
+import 'package:sahayak_mobile/screens/masters/masters_constants.dart';
 import 'package:sahayak_mobile/screens/masters/name_master_form.dart';
 import 'package:sahayak_mobile/screens/masters/resource_list_page.dart';
 import 'package:sahayak_mobile/screens/masters/widgets/list_column.dart';
@@ -31,14 +32,14 @@ class TeamTypesPage extends StatelessWidget {
       name: 'name',
       label: 'Name',
       required: true,
-      maxLength: 50,
+      maxLength: kTeamTypeNameLength,
       hint: 'e.g. NDRF',
       validator: (text) => requiredText(text, 'Name'),
     ),
     const NameMasterField(
       name: 'fullName',
       label: 'Full name',
-      maxLength: 150,
+      maxLength: kTeamTypeFullNameLength,
       hint: 'e.g. National Disaster Response Force',
     ),
   ];

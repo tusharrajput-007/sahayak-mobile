@@ -8,6 +8,9 @@ class PickerBox extends StatelessWidget {
   /// The chosen value; null shows the [placeholder].
   final String? text;
   final String placeholder;
+
+  /// Shown instead of the text, e.g. badges.
+  final Widget? child;
   final IconData? leadingIcon;
   final IconData? trailingIcon;
 
@@ -29,6 +32,7 @@ class PickerBox extends StatelessWidget {
     this.onClear,
     this.height = kControlHeight,
     this.textStyle = kTextSm,
+    this.child,
   });
 
   @override
@@ -61,14 +65,16 @@ class PickerBox extends StatelessWidget {
                     const SizedBox(width: 8),
                   ],
                   Expanded(
-                    child: Text(
-                      text ?? placeholder,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textStyle.tabular.colored(
-                        text == null ? c.mutedForeground : c.foreground,
-                      ),
-                    ),
+                    child:
+                        child ??
+                        Text(
+                          text ?? placeholder,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textStyle.tabular.colored(
+                            text == null ? c.mutedForeground : c.foreground,
+                          ),
+                        ),
                   ),
                   if (canClear)
                     Semantics(

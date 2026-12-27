@@ -12,9 +12,9 @@ const kMapCreditRadius = 4.0;
 
 // Map motion, as in the website's LoginPage.tsx and tailwind.config.ts
 const kLoginMapImage = AssetImage('assets/images/login-map-assam.webp');
-const kMapIntro = Duration(milliseconds: 2200);
-const kMapIntroCurve = Cubic(0.33, 1, 0.68, 1);
-const kMapIntroScale = 1.4;
+const kLoginIntro = Duration(milliseconds: 2200);
+const kLoginIntroCurve = Cubic(0.33, 1, 0.68, 1);
+const kLoginIntroScale = 1.4;
 const kMapDrift = Duration(seconds: 28); // one way
 const kMapDriftStart = 6 / 28; // it opens 6 seconds into the first way
 const kMapDriftOffset = Offset(-240, -100);

@@ -10,14 +10,12 @@ import 'package:sahayak_mobile/utils/format.dart';
 class Calendar extends StatefulWidget {
   final String selected;
   final String? min;
-  final String? max;
   final ValueChanged<String> onPicked;
 
   const Calendar({
     super.key,
     required this.selected,
     this.min,
-    this.max,
     required this.onPicked,
   });
 
@@ -35,16 +33,12 @@ class _CalendarState extends State<Calendar> {
   DateTime _firstMonth() {
     var day = widget.selected.isEmpty ? _today : widget.selected;
     if (_isBefore(day, widget.min)) day = widget.min!;
-    if (_isAfter(day, widget.max)) day = widget.max!;
     final date = DateTime.parse(day);
     return DateTime(date.year, date.month);
   }
 
   bool _isBefore(String day, String? min) =>
       min != null && min.isNotEmpty && day.compareTo(min) < 0;
-
-  bool _isAfter(String day, String? max) =>
-      max != null && max.isNotEmpty && day.compareTo(max) > 0;
 
   void _move(int months) =>
       setState(() => _month = DateTime(_month.year, _month.month + months));
@@ -128,7 +122,7 @@ class _CalendarState extends State<Calendar> {
   Widget _dayCell(DateTime date) {
     final c = context.colors;
     final day = isoDay(date);
-    final isOff = _isBefore(day, widget.min) || _isAfter(day, widget.max);
+    final isOff = _isBefore(day, widget.min);
     final isSelected = day == widget.selected;
     final isOutside = date.month != _month.month;
 

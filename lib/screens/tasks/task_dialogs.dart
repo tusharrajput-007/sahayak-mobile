@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/app_dialog.dart';
-import 'package:sahayak_mobile/components/forms/app_field.dart';
 import 'package:sahayak_mobile/components/forms/app_text_input.dart';
+import 'package:sahayak_mobile/components/forms/labeled_field.dart';
 import 'package:sahayak_mobile/components/forms/selects.dart';
+import 'package:sahayak_mobile/components/saves_in_place.dart';
 import 'package:sahayak_mobile/components/toast.dart';
 import 'package:sahayak_mobile/models/option.dart';
 import 'package:sahayak_mobile/models/task_card.dart';
@@ -13,8 +14,6 @@ import 'package:sahayak_mobile/screens/tasks/tasks_constants.dart';
 import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/services/lookups.dart';
 import 'package:sahayak_mobile/services/retry.dart';
-import 'package:sahayak_mobile/theme/app_colors.dart';
-import 'package:sahayak_mobile/theme/app_theme.dart';
 
 /// Moves a task to the status [to] and says so. [words] is the reason or note from the dialog.
 Future<TaskDetail> moveTask(
@@ -78,74 +77,30 @@ class _SaveDialog extends StatefulWidget {
   State<_SaveDialog> createState() => _SaveDialogState();
 }
 
-class _SaveDialogState extends State<_SaveDialog> {
-  bool _busy = false;
-  String? _error;
-
-  Future<void> _save() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final saved = await widget.save!();
-      if (mounted) Navigator.pop(context, saved);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = errorDetail(e);
-      });
-    }
-  }
-
+class _SaveDialogState extends State<_SaveDialog> with SavesInPlace {
   @override
   Widget build(BuildContext context) => AppDialog(
     title: widget.title,
     description: widget.description,
-    busy: _busy,
+    busy: isSaving,
     actions: [
       AppButton(
         widget.saveLabel,
         kind: widget.destructive ? ButtonKind.destructive : ButtonKind.primary,
-        busy: _busy,
-        onPressed: widget.save == null ? null : _save,
+        busy: isSaving,
+        onPressed: widget.save == null
+            ? null
+            : () => saveAndClose(widget.save!),
       ),
       AppButton(
         'Cancel',
         kind: ButtonKind.outline,
-        onPressed: _busy ? null : () => Navigator.pop(context),
+        onPressed: isSaving ? null : () => Navigator.pop(context),
       ),
     ],
     children: [
       ...widget.children,
-      if (_error != null)
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            _error!,
-            style: kTextSm.colored(context.colors.destructive),
-          ),
-        ),
-    ],
-  );
-}
-
-/// A label above a control of a dialog.
-class _Labelled extends StatelessWidget {
-  final String label;
-  final bool required;
-  final Widget child;
-
-  const _Labelled(this.label, {this.required = false, required this.child});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: [
-      FieldLabel(label, required: required),
-      child,
+      if (saveError != null) ErrorLine(saveError!),
     ],
   );
 }
@@ -208,7 +163,7 @@ class _MoveDialogState extends State<_MoveDialog> {
           ? () => moveTask(task, to, back: back, words: _words.text)
           : null,
       children: [
-        _Labelled(
+        LabeledField(
           label,
           required: back || isBlocked,
           child: AppTextInput(
@@ -295,7 +250,7 @@ class _ReassignDialogState extends State<_ReassignDialog> {
     saveLabel: 'Reassign',
     save: _owner == null ? null : _reassign,
     children: [
-      _Labelled(
+      LabeledField(
         'New owner',
         required: true,
         child: SearchableSelect(
@@ -306,7 +261,7 @@ class _ReassignDialogState extends State<_ReassignDialog> {
           onChanged: (id) => setState(() => _owner = id),
         ),
       ),
-      _Labelled(
+      LabeledField(
         'Reason',
         child: AppTextInput(
           controller: _reason,

@@ -17,6 +17,7 @@ import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/services/live_events.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
+import 'package:sahayak_mobile/utils/email_rule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_test.dart';

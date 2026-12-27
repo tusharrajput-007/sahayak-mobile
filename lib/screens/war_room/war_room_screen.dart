@@ -16,11 +16,11 @@ import 'package:sahayak_mobile/screens/war_room/key_numbers.dart';
 import 'package:sahayak_mobile/screens/war_room/light_map.dart';
 import 'package:sahayak_mobile/screens/war_room/map_card.dart';
 import 'package:sahayak_mobile/screens/war_room/name_card.dart';
-import 'package:sahayak_mobile/screens/war_room/war_room_constants.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_map_screen.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_panels.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_query.dart';
 import 'package:sahayak_mobile/services/console.dart';
+import 'package:sahayak_mobile/theme/app_theme.dart';
 
 /// The live picture of the header's operation center, refreshed every 10 seconds.
 class WarRoomScreen extends StatefulWidget {
@@ -222,7 +222,7 @@ class _WarRoomScreenState extends State<WarRoomScreen> {
             onClose: () => _selectDistrict(null),
             onChanged: _refreshAll,
           ),
-        if (MediaQuery.sizeOf(context).width >= kTwoColumns)
+        if (MediaQuery.sizeOf(context).width >= kColumnsWidth)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 16,

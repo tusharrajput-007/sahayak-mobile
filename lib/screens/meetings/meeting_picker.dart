@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/components/app_menu.dart';
+import 'package:sahayak_mobile/components/forms/picker_box.dart';
 import 'package:sahayak_mobile/models/meeting.dart';
 import 'package:sahayak_mobile/screens/meetings/meeting_status_badge.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
@@ -93,65 +94,53 @@ class MeetingPicker extends StatelessWidget {
     MeetingListItem? selected,
     VoidCallback toggle,
   ) {
-    final c = context.colors;
     final title = selected?.title ?? selectedTitle;
     return Semantics(
       button: true,
       label: 'Meeting',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(kRadiusMd),
-          boxShadow: kShadowSm,
-        ),
-        child: Material(
-          color: c.background,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(color: c.input),
-            borderRadius: BorderRadius.circular(kRadiusMd),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: toggle,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: _height),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                spacing: 4,
-                children: [
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        text: title ?? 'Choose a meeting',
-                        style: title == null
-                            ? kTextSm.colored(c.mutedForeground)
-                            : kTextSm.medium,
-                        children: [
-                          if (selected != null)
-                            TextSpan(
-                              text: ' · ${meetingLine(selected)}',
-                              style: kTextXs.tabular
-                                  .copyWith(fontWeight: FontWeight.w400)
-                                  .colored(c.mutedForeground),
-                            ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (selected != null) MeetingStatusBadge(selected.status),
-                  Icon(
-                    LucideIcons.chevronDown,
-                    color: c.foreground.withValues(alpha: 0.5),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+      child: PickerBox(
+        text: title,
+        placeholder: 'Choose a meeting',
+        trailingIcon: LucideIcons.chevronDown,
+        height: _height,
+        onTap: toggle,
+        child: title == null ? null : _chosen(context, title, selected),
       ),
     );
   }
+
+  Widget _chosen(
+    BuildContext context,
+    String title,
+    MeetingListItem? selected,
+  ) => Padding(
+    padding: const EdgeInsets.only(right: 4),
+    child: Row(
+      spacing: 4,
+      children: [
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              text: title,
+              style: kTextSm.medium,
+              children: [
+                if (selected != null)
+                  TextSpan(
+                    text: ' · ${meetingLine(selected)}',
+                    style: kTextXs.tabular
+                        .copyWith(fontWeight: FontWeight.w400)
+                        .colored(context.colors.mutedForeground),
+                  ),
+              ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (selected != null) MeetingStatusBadge(selected.status),
+      ],
+    ),
+  );
 }
 
 class _GroupLabel extends StatelessWidget {
