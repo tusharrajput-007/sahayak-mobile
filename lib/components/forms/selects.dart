@@ -36,6 +36,7 @@ class AppSelect extends StatelessWidget {
         for (final option in options)
           AppMenuItem(
             option.label,
+            description: option.description,
             selected: option.value == value,
             onPressed: () => onChanged(option.value),
           ),

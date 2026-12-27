@@ -119,6 +119,13 @@ const kSpin = Duration(seconds: 1);
 const kEaseInOut = Cubic(0.4, 0, 0.2, 1);
 const kOverlayColor = Color(0xCC000000);
 
+// Maps: the same in light and dark theme, as on the website
+const kMapCreditColor = Color(0xFF333333);
+const kMapCreditLinkColor = Color(0xFF0078A8);
+const kShadowPin = [
+  BoxShadow(offset: Offset(0, 1), blurRadius: 4, color: Color(0x59000000)),
+];
+
 ThemeData buildTheme(Brightness brightness) {
   final c = brightness == Brightness.dark ? AppColors.dark : AppColors.light;
   final menuShape = RoundedRectangleBorder(

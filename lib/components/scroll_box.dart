@@ -14,6 +14,15 @@ class ScrollBox extends StatelessWidget {
     required this.builder,
   });
 
+  /// For content that is not a list.
+  ScrollBox.child({super.key, required this.maxHeight, required Widget child})
+    : minHeight = 0,
+      builder = ((_, physics) => SingleChildScrollView(
+        primary: false,
+        physics: physics,
+        child: child,
+      ));
+
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: BoxConstraints(minHeight: minHeight, maxHeight: maxHeight),

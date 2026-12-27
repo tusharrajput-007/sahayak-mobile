@@ -88,15 +88,18 @@ class AppForm extends ChangeNotifier {
     final node = _nodes[name];
     final context = node?.context;
     if (context == null) return;
+    // Focus only after the scroll: a text field that gets it scrolls too and would stop this one
     Scrollable.ensureVisible(
       context,
       alignment: 0.5,
       duration: const Duration(milliseconds: 300),
-    );
-    node!.descendants
-        .where((n) => n.canRequestFocus)
-        .firstOrNull
-        ?.requestFocus();
+    ).then((_) {
+      if (!context.mounted) return;
+      node!.descendants
+          .where((n) => n.canRequestFocus)
+          .firstOrNull
+          ?.requestFocus();
+    });
   }
 
   /// For AppField: knows where the field is and when the user leaves it.

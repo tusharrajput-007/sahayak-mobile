@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sahayak_mobile/components/scroll_box.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/badges.dart';
 import 'package:sahayak_mobile/components/layout/app_shell.dart';
@@ -15,7 +16,6 @@ import 'package:sahayak_mobile/main.dart';
 import 'package:sahayak_mobile/screens/war_room/district_map.dart';
 import 'package:sahayak_mobile/screens/war_room/district_panel.dart';
 import 'package:sahayak_mobile/screens/war_room/key_numbers.dart';
-import 'package:sahayak_mobile/screens/war_room/panel_widgets.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_constants.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_events.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_map_screen.dart';
@@ -156,13 +156,13 @@ void main() {
       MaterialApp(
         home: SingleChildScrollView(
           controller: page,
-          child: const Column(
+          child: Column(
             children: [
-              ScrollBox(
+              ScrollBox.child(
                 maxHeight: 200,
-                child: SizedBox(height: 260, width: 300),
+                child: const SizedBox(height: 260, width: 300),
               ),
-              SizedBox(height: 2000),
+              const SizedBox(height: 2000),
             ],
           ),
         ),

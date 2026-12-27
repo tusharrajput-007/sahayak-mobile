@@ -5,6 +5,13 @@ const kApiBaseUrl = String.fromEnvironment(
   defaultValue: 'https://sahayak-tushar.internal.veldev.com/api',
 );
 
+// Maps
+const kTileUrl = String.fromEnvironment(
+  'MAP_TILE_URL',
+  defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+);
+const kMapCreditUrl = 'https://www.openstreetmap.org/copyright';
+
 const kAppName = 'SAHAYAK';
 const kAppFullName = 'Emergency Operations Console';
 const kPackageName = 'com.velsof.sahayak_mobile';

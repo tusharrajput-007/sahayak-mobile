@@ -78,6 +78,28 @@ DateTime istToUtc(String day, String time) =>
 String formatMobile(String? mobile) =>
     mobile == null || mobile.isEmpty ? kNoValue : '+91 $mobile';
 
+/// Numbers are masked on every screen but the edit form: "+91 94••• ••318".
+String maskMobile(String? mobile) {
+  if (mobile == null || mobile.isEmpty) return kNoValue;
+  final digits = mobile.replaceAll(RegExp(r'\D'), '');
+  if (digits.length < 10) return '+91 ••••• •••••';
+  final number = digits.substring(digits.length - 10);
+  return '+91 ${number.substring(0, 2)}••• ••${number.substring(7)}';
+}
+
+const _channelLabels = {
+  'IN_APP': 'SAHAYAK Notifications',
+  'EMAIL': 'Email',
+  'SMS': 'SMS',
+  'WHATSAPP': 'WhatsApp',
+  'LINK': 'Owner link',
+  'CONSOLE': 'SAHAYAK app',
+};
+
+/// "IN_APP+EMAIL" as "SAHAYAK Notifications + Email".
+String channelText(String channel) =>
+    channel.split('+').map((c) => _channelLabels[c] ?? c).join(' + ');
+
 /// "12 KB", "1.4 MB"
 String formatBytes(int bytes) {
   const mb = 1024 * 1024;

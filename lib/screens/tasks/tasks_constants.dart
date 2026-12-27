@@ -46,15 +46,6 @@ const kTaskSourceLabels = {
 /// The sources a person can pick on the New task form.
 const kTaskFormSources = ['MANUAL', 'WAR_ROOM'];
 
-const kTaskChannelLabels = {
-  'IN_APP': 'SAHAYAK Notifications',
-  'EMAIL': 'Email',
-  'SMS': 'SMS',
-  'WHATSAPP': 'WhatsApp',
-  'LINK': 'Owner link',
-  'CONSOLE': 'SAHAYAK app',
-};
-
 const kTaskTitleMin = 3;
 const kTaskTitleMax = 200;
 const kTaskDescriptionMax = 1000;

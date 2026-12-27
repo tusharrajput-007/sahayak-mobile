@@ -122,37 +122,6 @@ class TextLink extends StatelessWidget {
   );
 }
 
-/// Scrolls inside the page when it is higher than [maxHeight]. At its end the page scrolls on,
-/// as in a browser.
-class ScrollBox extends StatelessWidget {
-  final double maxHeight;
-  final Widget child;
-
-  const ScrollBox({super.key, required this.maxHeight, required this.child});
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(maxHeight: maxHeight),
-    child: NotificationListener<OverscrollNotification>(
-      onNotification: (notification) {
-        final page = Scrollable.maybeOf(context)?.position;
-        page?.jumpTo(
-          (page.pixels + notification.overscroll).clamp(
-            page.minScrollExtent,
-            page.maxScrollExtent,
-          ),
-        );
-        return true;
-      },
-      child: SingleChildScrollView(
-        primary: false,
-        physics: const ClampingScrollPhysics(),
-        child: child,
-      ),
-    ),
-  );
-}
-
 /// [columns] equally wide cards beside each other; those of a row are equally high.
 class EqualRows extends StatelessWidget {
   final int columns;

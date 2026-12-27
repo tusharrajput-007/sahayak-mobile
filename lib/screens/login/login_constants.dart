@@ -4,7 +4,6 @@ import 'package:sahayak_mobile/theme/app_theme.dart';
 
 const kLoginTagline = 'Disaster response, coordinated';
 const kMapCredit = 'Map © OpenStreetMap contributors';
-const kMapCreditUrl = 'https://www.openstreetmap.org/copyright';
 
 const kLoginContentWidth = 384.0;
 const kLoginSidePadding = 16.0;

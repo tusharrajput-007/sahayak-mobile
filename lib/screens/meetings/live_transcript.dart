@@ -8,7 +8,7 @@ import 'package:sahayak_mobile/components/muted_text.dart';
 import 'package:sahayak_mobile/models/meeting.dart';
 import 'package:sahayak_mobile/models/option.dart';
 import 'package:sahayak_mobile/screens/meetings/meetings_constants.dart';
-import 'package:sahayak_mobile/screens/meetings/scroll_box.dart';
+import 'package:sahayak_mobile/components/scroll_box.dart';
 import 'package:sahayak_mobile/screens/meetings/transcript_line_view.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';

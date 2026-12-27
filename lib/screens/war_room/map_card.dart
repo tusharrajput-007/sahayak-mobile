@@ -1,11 +1,11 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sahayak_mobile/components/scroll_box.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/app_card.dart';
 import 'package:sahayak_mobile/models/war_room.dart';
 import 'package:sahayak_mobile/screens/war_room/district_map.dart';
 import 'package:sahayak_mobile/screens/war_room/light_map.dart';
-import 'package:sahayak_mobile/screens/war_room/panel_widgets.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_constants.dart';
 import 'package:sahayak_mobile/screens/war_room/war_room_map_screen.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
@@ -78,7 +78,7 @@ class MapCard extends StatelessWidget {
             height: isWide ? kMapHeightWide : kMapHeight,
           ),
           MapLegend(level: incident.level),
-          ScrollBox(
+          ScrollBox.child(
             maxHeight: kDistrictButtonsHeight,
             child: Wrap(
               spacing: 6,

@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sahayak_mobile/components/scroll_box.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/app_card.dart';
 import 'package:sahayak_mobile/components/badges.dart';
@@ -212,7 +213,7 @@ class _DistrictPanelState extends State<DistrictPanel> {
       if (details.tasks.isEmpty)
         const MutedText('No open tasks here.')
       else
-        ScrollBox(
+        ScrollBox.child(
           maxHeight: kPanelListHeight,
           child: EqualRows(
             columns: MediaQuery.sizeOf(context).width >= kWideScreen ? 2 : 1,

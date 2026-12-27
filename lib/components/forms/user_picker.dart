@@ -21,6 +21,12 @@ class PickerUser {
       department = json['department'],
       email = json['email'] ?? '';
 
+  /// "Team Lead · Fire Services"; null when neither is known.
+  String? get role {
+    final role = [?designation, ?department].join(' · ');
+    return role.isEmpty ? null : role;
+  }
+
   bool matches(String query) =>
       '$name\n${designation ?? ''}\n${department ?? ''}\n$email'
           .toLowerCase()
@@ -118,7 +124,6 @@ class _UserRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final role = [?user.designation, ?user.department].join(' · ');
     return Semantics(
       checked: isSelected,
       child: Material(
@@ -152,7 +157,7 @@ class _UserRow extends StatelessWidget {
                     children: [
                       Text(user.name, style: kTextSm.medium),
                       Text(
-                        role.isEmpty ? '—' : role,
+                        user.role ?? '—',
                         style: kTextXs.colored(c.mutedForeground),
                       ),
                     ],

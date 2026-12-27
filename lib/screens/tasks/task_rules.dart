@@ -80,22 +80,9 @@ String taskActionLabel(String from, String to) => switch (to) {
   _ => kTaskStatusLabels[to]!,
 };
 
-/// "IN_APP+EMAIL" as "SAHAYAK Notifications + Email".
-String channelText(String channel) =>
-    channel.split('+').map((c) => kTaskChannelLabels[c] ?? c).join(' + ');
-
 /// The parts that are there, e.g. "Nodal Officer · +91 90••• ••007".
 String joinDots(List<String?> parts) =>
     parts.where((part) => part != null && part.isNotEmpty).join(' · ');
-
-/// "+91 94••• ••318"
-String maskMobile(String? mobile) {
-  if (mobile == null || mobile.isEmpty) return kNoValue;
-  final digits = mobile.replaceAll(RegExp(r'\D'), '');
-  if (digits.length < 10) return '+91 ••••• •••••';
-  final number = digits.substring(digits.length - 10);
-  return '+91 ${number.substring(0, 2)}••• ••${number.substring(7)}';
-}
 
 /// The deadline a new task starts with: one hour after the next whole hour, in India.
 ({String day, String time}) defaultDeadline(DateTime now) {

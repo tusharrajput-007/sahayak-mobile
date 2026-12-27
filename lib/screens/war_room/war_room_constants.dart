@@ -27,11 +27,6 @@ const kButtonsShare = 0.6;
 const kText3xs = TextStyle(fontSize: 10, height: 1.25, letterSpacing: 0);
 
 // Map
-const kTileUrl = String.fromEnvironment(
-  'MAP_TILE_URL',
-  defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-);
-const kMapCreditUrl = 'https://www.openstreetmap.org/copyright';
 const kMapCenter = LatLng(22.5, 82.5); // India
 const kMapZoom = 5.0;
 const kMapMinZoom = 4.0;
@@ -65,8 +60,6 @@ const kLevelColors = {
 const kUnaffectedColor = Color(0xFF94A3B8);
 const kSelectedColor = Color(0xFF0F172A);
 const kMapBackground = Color(0xFFDDDDDD);
-const kMapCreditColor = Color(0xFF333333);
-const kMapCreditLinkColor = Color(0xFF0078A8);
 
 /// Bigger with more open tasks, in pixels at every zoom.
 double districtRadius(int openTasks, {required bool affected}) =>
@@ -112,19 +105,6 @@ const kFeedTones = {
   'SitRep': Tone.info,
   'IRS': Tone.info,
 };
-
-const _channelLabels = {
-  'IN_APP': 'SAHAYAK Notifications',
-  'EMAIL': 'Email',
-  'SMS': 'SMS',
-  'WHATSAPP': 'WhatsApp',
-  'LINK': 'Owner link',
-  'CONSOLE': 'SAHAYAK app',
-};
-
-/// "IN_APP+EMAIL" as "SAHAYAK Notifications + Email".
-String channelText(String channels) =>
-    channels.split('+').map((c) => _channelLabels[c] ?? c).join(' + ');
 
 // One-time codes
 const kCodeLength = 6;

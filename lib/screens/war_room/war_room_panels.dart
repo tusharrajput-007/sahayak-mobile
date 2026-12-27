@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sahayak_mobile/components/scroll_box.dart';
 import 'package:sahayak_mobile/components/app_button.dart';
 import 'package:sahayak_mobile/components/badges.dart';
 import 'package:sahayak_mobile/components/muted_text.dart';
@@ -144,7 +145,7 @@ class LiveFeed extends StatelessWidget {
     ),
     child: events.isEmpty
         ? const PanelEmptyText('Nothing has happened yet.')
-        : ScrollBox(
+        : ScrollBox.child(
             maxHeight: kPanelListHeight,
             child: Column(
               spacing: 10,
