@@ -49,7 +49,7 @@ const _frame = {
 
 Future<http.Response> _answer(http.Request request) async =>
     switch (request.url.path) {
-      '/api/auth/refresh' => FakeServer.json({
+      '/api/auth/refresh' || '/api/auth/login' => FakeServer.json({
         'accessToken': 't',
         'user': _user,
       }, cookie: 'next'),
@@ -148,6 +148,17 @@ void main() {
     await stopStream(tester);
   });
 
+  testWidgets('the account button is read by its name, not the initials', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await openApp(tester, cookie: 'saved');
+    final button = tester.getSemantics(find.byTooltip('Account menu'));
+    expect((button.label, button.tooltip), ('', 'Account menu'));
+    semantics.dispose();
+    await stopStream(tester);
+  });
+
   test('the map intro is due once per start and after each login', () async {
     FlutterSecureStorage.setMockInitialValues({});
     api.client = MockClient(
@@ -183,6 +194,55 @@ void main() {
     expect(find.text('Log in'), findsOneWidget);
     expect(find.text('You have been logged out.'), findsOneWidget);
     await tester.pump(kToastDuration); // let the toast go
+
+    // The next user starts on the War Room, not on the page of the last one
+    await tester.enterText(find.byType(TextField).first, 'user@example.com');
+    await tester.enterText(find.byType(TextField).last, 'secret');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.ensureVisible(find.text('Log in'));
+    await tester.pump();
+    await tapAndWait(tester, find.text('Log in'));
+    expect(find.text('The live picture of the incident.'), findsOneWidget);
+    await stopStream(tester);
+  });
+
+  testWidgets('a session that ended leads back to the same page', (
+    tester,
+  ) async {
+    await openApp(tester, cookie: 'saved');
+    await tapAndWait(tester, find.byTooltip('Toggle sidebar'));
+    await tapAndWait(tester, find.text('Masters'));
+    api.onSession!(null);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Log in'), findsOneWidget);
+    api.onSession!(_user);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('States'), findsNWidgets(2));
+    await stopStream(tester);
+  });
+
+  testWidgets('the back button closes an open menu and nothing else', (
+    tester,
+  ) async {
+    await openApp(tester, cookie: 'saved');
+    await tapAndWait(tester, find.byTooltip('Toggle sidebar'));
+    await tapAndWait(tester, find.text('Masters'));
+    await tapAndWait(tester, find.byTooltip('Theme'));
+    expect(find.text('Dark'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('Dark'), findsNothing);
+    expect(find.text('States'), findsNWidgets(2)); // still on the page
+
+    await tester.binding
+        .handlePopRoute(); // now the page's own back works again
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('The live picture of the incident.'), findsOneWidget);
+    await stopStream(tester);
   });
 
   testWidgets('a form shows errors, takes server errors, and asks to discard', (

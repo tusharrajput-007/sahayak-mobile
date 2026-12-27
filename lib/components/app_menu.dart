@@ -36,10 +36,38 @@ class AppMenu extends StatelessWidget {
         Size(width ?? double.infinity, MediaQuery.sizeOf(context).height * 0.6),
       ),
     ),
-    menuChildren: items,
+    menuChildren: [
+      _CloseOnBack(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: items,
+        ),
+      ),
+    ],
     builder: (context, controller, _) => builder(
       context,
       () => controller.isOpen ? controller.close() : controller.open(),
+    ),
+  );
+}
+
+/// Android's back button closes the open menu and does nothing else.
+class _CloseOnBack extends StatelessWidget {
+  final Widget child;
+
+  const _CloseOnBack({required this.child});
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: false, // else Android leaves the app without asking it
+    child: BackButtonListener(
+      // Before the page's own PopScope, which would leave the page or ask to discard
+      onBackButtonPressed: () async {
+        MenuController.maybeOf(context)?.close();
+        return true;
+      },
+      child: child,
     ),
   );
 }

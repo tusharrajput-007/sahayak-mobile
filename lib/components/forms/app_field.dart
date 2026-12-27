@@ -94,7 +94,11 @@ class FieldLabel extends StatelessWidget {
               baseline: TextBaseline.alphabetic,
               child: Padding(
                 padding: const EdgeInsets.only(left: 2),
-                child: Text('*', style: TextStyle(height: 1, color: red)),
+                child: Text(
+                  '*',
+                  style: TextStyle(height: 1, color: red),
+                  textScaler: TextScaler.noScaling, // the span already scales
+                ),
               ),
             ),
         ],

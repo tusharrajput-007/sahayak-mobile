@@ -54,15 +54,19 @@ class AppForm extends ChangeNotifier {
 
   /// Puts the server's messages under their fields; anything else becomes a toast.
   void showError(Object error) {
-    final fields = error is ApiException ? error.fields : <String, String>{};
+    if (error is ApiException) showFieldErrors(error.fields);
+    if (_errors.isEmpty) return showErrorToast(error);
+    _goToFirstError();
+  }
+
+  /// Only puts the messages under their fields, for a page that shows the error itself.
+  void showFieldErrors(Map<String, String> fields) {
     for (final MapEntry(:key, :value) in fields.entries) {
       // "rules.0.minLevel" belongs to the field "rules"
       final name = key.split('.').first;
       if (_validators.containsKey(name)) _errors.putIfAbsent(name, () => value);
     }
-    if (_errors.isEmpty) return showErrorToast(error);
     notifyListeners();
-    _goToFirstError();
   }
 
   void _check(String name) {

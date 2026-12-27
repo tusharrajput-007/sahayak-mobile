@@ -131,17 +131,20 @@ class CheckMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Container(
-      width: 16,
-      height: 16,
-      decoration: BoxDecoration(
-        color: value ? c.primary : null,
-        border: Border.all(color: c.primary),
-        borderRadius: BorderRadius.circular(kRadiusSm),
+    // Not a Container: it would keep the border free and squeeze the icon to 14 px
+    return SizedBox.square(
+      dimension: 16,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: value ? c.primary : null,
+          border: Border.all(color: c.primary),
+          borderRadius: BorderRadius.circular(kRadiusSm),
+          boxShadow: kShadow,
+        ),
+        child: value
+            ? Icon(LucideIcons.check, size: 16, color: c.primaryForeground)
+            : null,
       ),
-      child: value
-          ? Icon(LucideIcons.check, size: 12, color: c.primaryForeground)
-          : null,
     );
   }
 }
@@ -167,7 +170,7 @@ class CheckboxRow extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onChanged == null ? null : () => onChanged!(!value),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 36),
+          constraints: const BoxConstraints(minHeight: kTapSize),
           child: Row(
             spacing: 8,
             children: [

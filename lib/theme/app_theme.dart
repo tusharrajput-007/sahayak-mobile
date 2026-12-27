@@ -19,6 +19,7 @@ const kPagePadding = EdgeInsets.symmetric(horizontal: 16, vertical: 24);
 
 // Text sizes (Tailwind names). They carry no colour, so they take the colour around them.
 // Letter spacing is set because Material would add its own.
+const kText2xs = TextStyle(fontSize: 11, height: 1.5, letterSpacing: 0);
 const kTextXs = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: 0);
 const kTextHelp = TextStyle(fontSize: 12.8, height: 1.5, letterSpacing: 0);
 const kTextSm = TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: 0);
@@ -38,9 +39,29 @@ extension AppTextStyle on TextStyle {
   TextStyle colored(Color color) => copyWith(color: color);
 }
 
-// Shadows
+// Shadows. The small ones are drawn only outside the box, as in CSS: a text box has no fill.
 const kShadowSm = [
-  BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x0D000000)),
+  BoxShadow(
+    offset: Offset(0, 1),
+    blurRadius: 2,
+    color: Color(0x0D000000),
+    blurStyle: BlurStyle.outer,
+  ),
+];
+const kShadow = [
+  BoxShadow(
+    offset: Offset(0, 1),
+    blurRadius: 3,
+    color: Color(0x1A000000),
+    blurStyle: BlurStyle.outer,
+  ),
+  BoxShadow(
+    offset: Offset(0, 1),
+    blurRadius: 2,
+    spreadRadius: -1,
+    color: Color(0x1A000000),
+    blurStyle: BlurStyle.outer,
+  ),
 ];
 const kShadowMd = [
   BoxShadow(

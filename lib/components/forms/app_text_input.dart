@@ -65,7 +65,7 @@ class _AppTextInputState extends State<AppTextInput> {
           borderSide: BorderSide(color: color, width: width),
         );
 
-    final input = Semantics(
+    final field = Semantics(
       label: widget.label,
       child: TextField(
         controller: widget.controller,
@@ -118,6 +118,13 @@ class _AppTextInputState extends State<AppTextInput> {
           focusedBorder: border(c.primary, 1.5),
         ),
       ),
+    );
+    final input = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        boxShadow: kShadowSm,
+      ),
+      child: field,
     );
     if (!isArea || maxLength == null) return input;
 

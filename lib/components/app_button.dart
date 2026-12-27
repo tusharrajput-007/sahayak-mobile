@@ -28,6 +28,9 @@ class AppButton extends StatelessWidget {
   final ButtonSize size;
   final bool busy;
 
+  /// The touch area is 48 high even when the button is drawn smaller; it takes that room.
+  final bool padded;
+
   const AppButton(
     this.label, {
     super.key,
@@ -37,6 +40,7 @@ class AppButton extends StatelessWidget {
     this.kind = ButtonKind.primary,
     this.size = ButtonSize.normal,
     this.busy = false,
+    this.padded = false,
   });
 
   @override
@@ -45,6 +49,7 @@ class AppButton extends StatelessWidget {
     return TextButton(
       onPressed: enabled ? onPressed : null,
       style: buttonStyle(context.colors, kind, enabled: enabled).copyWith(
+        tapTargetSize: padded ? MaterialTapTargetSize.padded : null,
         minimumSize: WidgetStatePropertyAll(Size(0, size.height)),
         padding: WidgetStatePropertyAll(
           EdgeInsets.symmetric(
@@ -101,7 +106,7 @@ class AppIconButton extends StatelessWidget {
       tooltip: label,
       icon: Icon(icon, size: iconSize),
       style: style.copyWith(
-        foregroundColor: color == null ? null : WidgetStatePropertyAll(color),
+        iconColor: color == null ? null : WidgetStatePropertyAll(color),
         fixedSize: WidgetStatePropertyAll(Size.square(size)),
         minimumSize: const WidgetStatePropertyAll(Size.zero),
         padding: const WidgetStatePropertyAll(EdgeInsets.zero),
@@ -133,25 +138,35 @@ ButtonStyle buttonStyle(AppColors c, ButtonKind kind, {required bool enabled}) {
     ButtonKind.ghost => (Colors.transparent, c.muted, c.foreground),
     ButtonKind.link => (Colors.transparent, Colors.transparent, c.primary),
   };
-  final opacity = enabled ? 1.0 : 0.5;
-  Color fade(Color color) => color.withValues(alpha: color.a * opacity);
+  final radius = BorderRadius.circular(kRadiusMd);
 
   return ButtonStyle(
-    backgroundColor: WidgetStateProperty.resolveWith(
-      (states) => fade(states.contains(WidgetState.pressed) ? pressed : fill),
-    ),
-    foregroundColor: WidgetStatePropertyAll(fade(text)),
-    iconColor: WidgetStatePropertyAll(fade(text)),
-    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-    elevation: const WidgetStatePropertyAll(0),
-    shape: WidgetStatePropertyAll(
-      RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        side: kind == ButtonKind.outline
-            ? BorderSide(color: fade(c.input))
-            : BorderSide.none,
+    // Drawn here because Flutter's own button has no website shadow, and because a disabled
+    // button fades as a whole: a text faded on its own would sink into the fill
+    backgroundBuilder: (_, states, child) => Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: AnimatedContainer(
+        duration: kFast,
+        decoration: BoxDecoration(
+          color: states.contains(WidgetState.pressed) ? pressed : fill,
+          borderRadius: radius,
+          border: kind == ButtonKind.outline
+              ? Border.all(color: c.input)
+              : null,
+          boxShadow: switch (kind) {
+            ButtonKind.primary => kShadow,
+            ButtonKind.ghost || ButtonKind.link => null,
+            _ => kShadowSm,
+          },
+        ),
+        child: child,
       ),
     ),
+    foregroundColor: WidgetStatePropertyAll(text),
+    iconColor: WidgetStatePropertyAll(text),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    elevation: const WidgetStatePropertyAll(0),
+    shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: radius)),
     animationDuration: kFast,
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     visualDensity: VisualDensity.standard,
