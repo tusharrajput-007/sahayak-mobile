@@ -60,7 +60,7 @@ class AppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = SingleChildScrollView(
+    final content = Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -115,23 +115,26 @@ class AppDialog extends StatelessWidget {
                 child: Material(
                   color: context.colors.background,
                   shape: Border.all(color: context.colors.border),
-                  child: Stack(
-                    children: [
-                      content,
-                      if (showClose)
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: AppIconButton(
-                            LucideIcons.x,
-                            label: 'Close',
-                            color: context.colors.mutedForeground,
-                            onPressed: busy
-                                ? null
-                                : () => Navigator.maybePop(context),
+                  // The X scrolls along, so it never covers the text
+                  child: SingleChildScrollView(
+                    child: Stack(
+                      children: [
+                        content,
+                        if (showClose)
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: AppIconButton(
+                              LucideIcons.x,
+                              label: 'Close',
+                              color: context.colors.mutedForeground,
+                              onPressed: busy
+                                  ? null
+                                  : () => Navigator.maybePop(context),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -20,7 +20,13 @@ class AppTextInput extends StatefulWidget {
   final TextCapitalization capitalization;
   final int? maxLength;
   final int lines;
+
+  /// The "120 / 500" under a text area.
+  final bool showCount;
   final bool isPassword;
+
+  /// A one-time code: digits only, spaced out.
+  final bool isCode;
   final bool enabled;
   final bool autofocus;
   final ValueChanged<String>? onChanged;
@@ -38,7 +44,9 @@ class AppTextInput extends StatefulWidget {
     this.capitalization = TextCapitalization.none,
     this.maxLength,
     this.lines = 1,
+    this.showCount = true,
     this.isPassword = false,
+    this.isCode = false,
     this.enabled = true,
     this.autofocus = false,
     this.onChanged,
@@ -74,20 +82,30 @@ class _AppTextInputState extends State<AppTextInput> {
         obscureText: widget.isPassword && !_visible,
         enableSuggestions: !widget.isPassword,
         autocorrect: !widget.isPassword,
-        keyboardType: widget.keyboardType,
+        keyboardType: widget.isCode
+            ? TextInputType.number
+            : widget.keyboardType,
         textInputAction: widget.textInputAction,
         autofillHints: widget.autofillHints,
         textCapitalization: widget.capitalization,
         inputFormatters: [
+          if (widget.isCode) FilteringTextInputFormatter.digitsOnly,
           if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
         ],
         minLines: isArea ? widget.lines : null,
         maxLines: isArea ? null : 1,
         onChanged: widget.onChanged,
         onSubmitted: (_) => widget.onSubmitted?.call(),
-        style: kTextBase.colored(
-          widget.enabled ? c.foreground : c.foreground.withValues(alpha: 0.5),
-        ),
+        style: kTextBase
+            .colored(
+              widget.enabled
+                  ? c.foreground
+                  : c.foreground.withValues(alpha: 0.5),
+            )
+            .copyWith(
+              fontFamily: widget.isCode ? 'monospace' : null,
+              letterSpacing: widget.isCode ? 6.4 : null,
+            ),
         decoration: InputDecoration(
           isDense: true,
           hintText: widget.hint,
@@ -126,7 +144,7 @@ class _AppTextInputState extends State<AppTextInput> {
       ),
       child: field,
     );
-    if (!isArea || maxLength == null) return input;
+    if (!isArea || maxLength == null || !widget.showCount) return input;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,

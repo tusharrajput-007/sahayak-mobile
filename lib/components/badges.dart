@@ -26,6 +26,7 @@ class StatusBadge extends StatelessWidget {
   final Tone tone;
   final bool dot;
   final double horizontalPadding;
+  final double fontSize;
 
   const StatusBadge(
     this.label, {
@@ -33,6 +34,7 @@ class StatusBadge extends StatelessWidget {
     this.tone = Tone.neutral,
     this.dot = true,
     this.horizontalPadding = 10,
+    this.fontSize = 12,
   });
 
   /// Enabled or Disabled.
@@ -40,7 +42,8 @@ class StatusBadge extends StatelessWidget {
     : label = isActive ? 'Enabled' : 'Disabled',
       tone = isActive ? Tone.success : Tone.neutral,
       dot = true,
-      horizontalPadding = 10;
+      horizontalPadding = 10,
+      fontSize = 12;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +61,12 @@ class StatusBadge extends StatelessWidget {
               height: 6,
               decoration: BoxDecoration(color: text, shape: BoxShape.circle),
             ),
-          Flexible(child: Text(label, style: kTextXs.medium.colored(text))),
+          Flexible(
+            child: Text(
+              label,
+              style: kTextXs.medium.colored(text).copyWith(fontSize: fontSize),
+            ),
+          ),
         ],
       ),
     );

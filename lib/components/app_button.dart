@@ -28,6 +28,9 @@ class AppButton extends StatelessWidget {
   final ButtonSize size;
   final bool busy;
 
+  /// Another text and icon colour, e.g. red on an outline button.
+  final Color? color;
+
   /// The touch area is 48 high even when the button is drawn smaller; it takes that room.
   final bool padded;
 
@@ -40,15 +43,19 @@ class AppButton extends StatelessWidget {
     this.kind = ButtonKind.primary,
     this.size = ButtonSize.normal,
     this.busy = false,
+    this.color,
     this.padded = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
+    final textColor = color == null ? null : WidgetStatePropertyAll(color);
     return TextButton(
       onPressed: enabled ? onPressed : null,
       style: buttonStyle(context.colors, kind, enabled: enabled).copyWith(
+        foregroundColor: textColor,
+        iconColor: textColor,
         tapTargetSize: padded ? MaterialTapTargetSize.padded : null,
         minimumSize: WidgetStatePropertyAll(Size(0, size.height)),
         padding: WidgetStatePropertyAll(
@@ -101,12 +108,14 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = buttonStyle(context.colors, kind, enabled: onPressed != null);
+    final iconColor = color == null ? null : WidgetStatePropertyAll(color);
     return IconButton(
       onPressed: onPressed,
       tooltip: label,
       icon: Icon(icon, size: iconSize),
       style: style.copyWith(
-        iconColor: color == null ? null : WidgetStatePropertyAll(color),
+        foregroundColor: iconColor,
+        iconColor: iconColor,
         fixedSize: WidgetStatePropertyAll(Size.square(size)),
         minimumSize: const WidgetStatePropertyAll(Size.zero),
         padding: const WidgetStatePropertyAll(EdgeInsets.zero),
