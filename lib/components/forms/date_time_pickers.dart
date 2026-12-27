@@ -30,6 +30,8 @@ class DateInput extends StatelessWidget {
   });
 
   Future<void> _open(BuildContext context) async {
+    // Else the last text field gets the focus back, and the page scrolls to it
+    FocusManager.instance.primaryFocus?.unfocus();
     final day = await showAppDialog<String>(
       context,
       (context) => Center(
@@ -89,7 +91,7 @@ class TimeInput extends StatelessWidget {
       ..sort();
     final picked = await showOptionPicker(
       context,
-      options: endTimeOptions(times, start, dayOffset),
+      options: ValueNotifier(endTimeOptions(times, start, dayOffset)),
       selected: value,
       scrollTo: start == null
           ? '${istParts(DateTime.now()).time.substring(0, 2)}:00'

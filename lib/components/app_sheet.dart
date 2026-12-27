@@ -6,15 +6,17 @@ import 'package:sahayak_mobile/components/forms/app_form.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
-/// Slides a panel over the whole app: from the right for forms and details (full width),
-/// from the left for the menu ([width]).
+/// Slides a panel over the whole app: from the right for forms and details (full width, or
+/// [wideWidth] on a wide screen), from the left for the menu ([width]).
 Future<T?> showAppSheet<T>(
   BuildContext context,
   WidgetBuilder builder, {
   double? width,
+  double wideWidth = kFormSheetWidth,
   bool fromLeft = false,
 }) {
   final still = MediaQuery.disableAnimationsOf(context);
+  final edge = BorderSide(color: context.colors.border);
   return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<T>(
       opaque: false,
@@ -25,7 +27,18 @@ Future<T?> showAppSheet<T>(
       reverseTransitionDuration: still ? Duration.zero : kSheetOut,
       pageBuilder: (context, _, _) => Align(
         alignment: fromLeft ? Alignment.centerLeft : Alignment.centerRight,
-        child: SizedBox(width: width, child: builder(context)),
+        child: Container(
+          decoration: BoxDecoration(
+            border: fromLeft ? Border(right: edge) : Border(left: edge),
+            boxShadow: kShadowLg,
+          ),
+          width:
+              width ??
+              (MediaQuery.sizeOf(context).width >= kWideWidth
+                  ? wideWidth
+                  : null),
+          child: builder(context),
+        ),
       ),
       transitionsBuilder: (context, animation, _, child) => SlideTransition(
         position: animation
@@ -39,10 +52,15 @@ Future<T?> showAppSheet<T>(
   );
 }
 
-/// The frame of a full screen panel: title bar, scrolling body, optional fixed footer.
+/// The frame of a panel: title bar, scrolling body, optional fixed footer. When it is very low,
+/// e.g. above the keyboard of a phone on its side, title bar and footer scroll too.
 class AppSheet extends StatelessWidget {
   final String title;
   final String? description;
+  final TextStyle descriptionStyle;
+
+  /// Above the title, e.g. a code and badges.
+  final Widget? overline;
   final List<Widget> children;
   final double gap;
   final List<Widget> footer;
@@ -51,6 +69,8 @@ class AppSheet extends StatelessWidget {
     super.key,
     required this.title,
     this.description,
+    this.descriptionStyle = kTextSm,
+    this.overline,
     required this.children,
     this.gap = 20,
     this.footer = const [],
@@ -59,73 +79,93 @@ class AppSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final line = BorderSide(color: context.colors.border);
+    final header = Container(
+      padding: const EdgeInsets.fromLTRB(24, 16, 4, 16),
+      decoration: BoxDecoration(border: Border(bottom: line)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                ?overline,
+                Semantics(
+                  header: true,
+                  child: Text(title, style: kTextLg.semibold),
+                ),
+                if (description != null)
+                  // A colour of the style itself wins over grey
+                  Text(
+                    description!,
+                    style: TextStyle(color: context.colors.mutedForeground)
+                        .merge(descriptionStyle),
+                  ),
+              ],
+            ),
+          ),
+          AppIconButton(
+            LucideIcons.x,
+            label: 'Close',
+            color: context.colors.mutedForeground,
+            onPressed: () => Navigator.maybePop(context),
+          ),
+        ],
+      ),
+    );
+    final buttons = Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      decoration: BoxDecoration(border: Border(top: line)),
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 8,
+        runSpacing: 8,
+        children: footer,
+      ),
+    );
+    final shortHeight = MediaQuery.textScalerOf(context)
+        .scale(kShortSheetHeight);
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 16, 4, 16),
-              decoration: BoxDecoration(border: Border(bottom: line)),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
+        // On a wide screen the panel stands at the right, away from the left edge
+        left: MediaQuery.sizeOf(context).width < kWideWidth,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final isShort = box.maxHeight < shortHeight;
+            final hasFooter = footer.isNotEmpty;
+            return Column(
+              children: [
+                if (!isShort) header,
+                // The keys keep the fields and their focus when the keyboard makes it short
+                Expanded(
+                  key: const ValueKey('scroll'),
+                  child: SingleChildScrollView(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 8,
                       children: [
-                        Semantics(
-                          header: true,
-                          child: Text(title, style: kTextLg.semibold),
-                        ),
-                        if (description != null)
-                          Text(
-                            description!,
-                            style: kTextSm.colored(
-                              context.colors.mutedForeground,
-                            ),
+                        if (isShort) header,
+                        Padding(
+                          key: const ValueKey('body'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 20,
                           ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: gap,
+                            children: children,
+                          ),
+                        ),
+                        if (isShort && hasFooter) buttons,
                       ],
                     ),
                   ),
-                  AppIconButton(
-                    LucideIcons.x,
-                    label: 'Close',
-                    color: context.colors.mutedForeground,
-                    onPressed: () => Navigator.maybePop(context),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: gap,
-                  children: children,
-                ),
-              ),
-            ),
-            if (footer.isNotEmpty)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 16,
-                ),
-                decoration: BoxDecoration(border: Border(top: line)),
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: footer,
-                ),
-              ),
-          ],
+                if (!isShort && hasFooter) buttons,
+              ],
+            );
+          },
         ),
       ),
     );
@@ -138,6 +178,9 @@ class FormSheet extends StatelessWidget {
   final String title;
   final String? description;
   final AppForm form;
+
+  /// Something outside [form] was changed, e.g. a file was added.
+  final bool isDirty;
   final bool saving;
   final VoidCallback onSave;
   final String saveLabel;
@@ -148,6 +191,7 @@ class FormSheet extends StatelessWidget {
     required this.title,
     this.description,
     required this.form,
+    this.isDirty = false,
     required this.saving,
     required this.onSave,
     this.saveLabel = 'Save',
@@ -170,7 +214,7 @@ class FormSheet extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: form,
     builder: (context, _) => PopScope(
-      canPop: !form.isDirty && !saving,
+      canPop: !form.isDirty && !isDirty && !saving,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _askDiscard(context);
       },

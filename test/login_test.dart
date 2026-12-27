@@ -77,7 +77,7 @@ void main() {
 
   Future<void> press(WidgetTester tester, Finder target) async {
     await tester.ensureVisible(target);
-    await tester.pump();
+    await wait(tester); // the page may still scroll to the field
     await tester.tap(target);
     await wait(tester);
   }

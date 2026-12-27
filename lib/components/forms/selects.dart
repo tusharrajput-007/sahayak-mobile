@@ -53,7 +53,7 @@ class AppSelect extends StatelessWidget {
 }
 
 /// A select with search, for long lists.
-class SearchableSelect extends StatelessWidget {
+class SearchableSelect extends StatefulWidget {
   final List<Option> options;
   final String? value;
 
@@ -83,21 +83,44 @@ class SearchableSelect extends StatelessWidget {
     this.maxLength,
   });
 
-  Future<void> _open(BuildContext context) async {
+  @override
+  State<SearchableSelect> createState() => _SearchableSelectState();
+}
+
+class _SearchableSelectState extends State<SearchableSelect> {
+  /// For the open list: its choices may still be loading.
+  late final _options = ValueNotifier(widget.options);
+
+  @override
+  void didUpdateWidget(SearchableSelect old) {
+    super.didUpdateWidget(old);
+    // Not now: the open list is outside this widget and cannot be rebuilt during a build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _options.value = widget.options;
+    });
+  }
+
+  @override
+  void dispose() {
+    _options.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open() async {
     final picked = await showOptionPicker(
       context,
-      options: options,
-      selected: value,
-      searchHint: searchHint,
-      emptyText: emptyText,
-      maxLength: maxLength,
-      typed: allowCustom ? _customOption : null,
+      options: _options,
+      selected: widget.value,
+      searchHint: widget.searchHint,
+      emptyText: widget.emptyText,
+      maxLength: widget.maxLength,
+      typed: widget.allowCustom ? _customOption : null,
     );
-    if (picked != null) onChanged(picked.value);
+    if (picked != null && mounted) widget.onChanged(picked.value);
   }
 
   Option? _customOption(String text) {
-    final isKnown = options.any(
+    final isKnown = widget.options.any(
       (o) => o.label.toLowerCase() == text.toLowerCase(),
     );
     return isKnown ? null : Option(text, 'Use “$text”');
@@ -105,13 +128,16 @@ class SearchableSelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final known = options.where((o) => o.value == value).firstOrNull?.label;
+    final known = widget.options
+        .where((o) => o.value == widget.value)
+        .firstOrNull
+        ?.label;
     return PickerBox(
-      text: known ?? (allowCustom ? value : null),
-      placeholder: placeholder,
+      text: known ?? (widget.allowCustom ? widget.value : null),
+      placeholder: widget.placeholder,
       trailingIcon: LucideIcons.chevronsUpDown,
-      onTap: enabled ? () => _open(context) : null,
-      onClear: clearable ? () => onChanged(null) : null,
+      onTap: widget.enabled ? _open : null,
+      onClear: widget.clearable ? () => widget.onChanged(null) : null,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/components/forms/app_text_input.dart';
@@ -6,11 +7,12 @@ import 'package:sahayak_mobile/theme/app_colors.dart';
 import 'package:sahayak_mobile/theme/app_theme.dart';
 
 /// A list with a search box, from the bottom of the screen. Returns the picked option.
+/// The open list follows changes of [options].
 ///
 /// [typed] can offer the search text itself as an option, e.g. a time such as "10:40".
 Future<Option?> showOptionPicker(
   BuildContext context, {
-  required List<Option> options,
+  required ValueListenable<List<Option>> options,
   String? selected,
 
   /// Where the list starts when nothing is selected.
@@ -19,29 +21,33 @@ Future<Option?> showOptionPicker(
   String emptyText = 'No matches.',
   int? maxLength,
   Option? Function(String text)? typed,
-}) => showModalBottomSheet<Option>(
-  context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: context.colors.card,
-  barrierColor: kOverlayColor,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusXl)),
-  ),
-  builder: (_) => _OptionPicker(
-    options: options,
-    selected: selected,
-    scrollTo: selected ?? scrollTo,
-    searchHint: searchHint,
-    emptyText: emptyText,
-    maxLength: maxLength,
-    typed: typed,
-  ),
-);
+}) {
+  // Else the last text field gets the focus back, and the page scrolls to it
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showModalBottomSheet<Option>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: context.colors.card,
+    barrierColor: kOverlayColor,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusXl)),
+    ),
+    builder: (_) => _OptionPicker(
+      options: options,
+      selected: selected,
+      scrollTo: selected ?? scrollTo,
+      searchHint: searchHint,
+      emptyText: emptyText,
+      maxLength: maxLength,
+      typed: typed,
+    ),
+  );
+}
 
 class _OptionPicker extends StatefulWidget {
-  final List<Option> options;
+  final ValueListenable<List<Option>> options;
   final String? selected;
   final String? scrollTo;
   final String searchHint;
@@ -73,7 +79,9 @@ class _OptionPickerState extends State<_OptionPicker> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Rows are one text line high unless they have a description; close enough to start at
-    final index = widget.options.indexWhere((o) => o.value == widget.scrollTo);
+    final index = widget.options.value.indexWhere(
+      (o) => o.value == widget.scrollTo,
+    );
     final rowHeight =
         MediaQuery.textScalerOf(context).scale(20) + 2 * _rowPadding;
     _scroll ??= ScrollController(
@@ -90,16 +98,20 @@ class _OptionPickerState extends State<_OptionPicker> {
 
   List<Option> _shown() {
     final text = _search.text.trim();
-    if (text.isEmpty) return widget.options;
-    final matches = searchOptions(widget.options, text);
+    if (text.isEmpty) return widget.options.value;
+    final matches = searchOptions(widget.options.value, text);
     final typed = widget.typed?.call(text);
     final isNew = typed != null && !matches.any((o) => o.value == typed.value);
     return [if (isNew) typed, ...matches];
   }
 
   @override
-  Widget build(BuildContext context) {
-    final shown = _shown();
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.options,
+    builder: (context, _) => _list(context, _shown()),
+  );
+
+  Widget _list(BuildContext context, List<Option> shown) {
     return Padding(
       padding: MediaQuery.viewInsetsOf(context), // stay above the keyboard
       child: ConstrainedBox(
@@ -170,7 +182,7 @@ class _OptionPickerState extends State<_OptionPicker> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(option.label, style: kTextSm),
-                    if (option.description != null)
+                    if (option.description?.isNotEmpty ?? false)
                       Text(option.description!, style: kTextXs.colored(muted)),
                   ],
                 ),

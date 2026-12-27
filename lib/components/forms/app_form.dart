@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sahayak_mobile/components/toast.dart';
 import 'package:sahayak_mobile/services/api.dart';
@@ -11,18 +12,26 @@ import 'package:sahayak_mobile/services/api.dart';
 class AppForm extends ChangeNotifier {
   final Map<String, String? Function()> _validators;
 
-  AppForm(this._validators);
+  /// The values of all fields. With it, a form whose values are all back at the start is not
+  /// dirty; without it, any change makes it dirty for good.
+  final List<Object?> Function()? values;
+  final List<Object?>? _firstValues;
+
+  AppForm(this._validators, {this.values}) : _firstValues = values?.call();
 
   final _errors = <String, String>{};
   final _touched = <String>{};
   final _nodes = <String, FocusNode>{};
-  bool isDirty = false;
+  bool _wasChanged = false;
+
+  bool get isDirty =>
+      _wasChanged && (values == null || !listEquals(values!(), _firstValues));
 
   String? errorOf(String name) => _errors[name];
 
   /// A text was edited.
   void changed(String name) {
-    isDirty = true;
+    _wasChanged = true;
     _errors.remove(name); // also an old error of the server
     if (_touched.contains(name)) _check(name);
     notifyListeners();

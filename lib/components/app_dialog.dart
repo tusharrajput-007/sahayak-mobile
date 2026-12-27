@@ -34,8 +34,8 @@ Future<T?> showAppDialog<T>(
 
 final _dialogEase = CurveTween(curve: Curves.ease);
 
-/// The frame of a dialog, as on the website's phone size: full width, square corners,
-/// buttons below each other with the main one first.
+/// The frame of a dialog. On a phone: full width, square corners, buttons below each other with
+/// the main one first. On a wide screen: round corners, text at the left, buttons in a row.
 class AppDialog extends StatelessWidget {
   final String title;
   final String? description;
@@ -60,6 +60,8 @@ class AppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isWide = MediaQuery.sizeOf(context).width >= kWideWidth;
+    final textAlign = isWide ? TextAlign.start : TextAlign.center;
     final content = Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -68,31 +70,39 @@ class AppDialog extends StatelessWidget {
         spacing: 16,
         children: [
           Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
             children: [
               Semantics(
                 header: true,
                 child: Text(
                   title,
-                  textAlign: TextAlign.center,
+                  textAlign: textAlign,
                   style: kTextLg.semibold,
                 ),
               ),
               if (description != null)
                 Text(
                   description!,
-                  textAlign: TextAlign.center,
+                  textAlign: textAlign,
                   style: kTextSm.colored(context.colors.mutedForeground),
                 ),
             ],
           ),
           ...children,
           if (actions.isNotEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: actions,
-            ),
+            isWide
+                ? Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: actions.reversed.toList(),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
+                    children: actions,
+                  ),
         ],
       ),
     );
@@ -114,7 +124,10 @@ class AppDialog extends StatelessWidget {
                     ),
                 child: Material(
                   color: context.colors.background,
-                  shape: Border.all(color: context.colors.border),
+                  shape: RoundedRectangleBorder(
+                    side: BorderSide(color: context.colors.border),
+                    borderRadius: BorderRadius.circular(isWide ? kRadiusLg : 0),
+                  ),
                   // The X scrolls along, so it never covers the text
                   child: SingleChildScrollView(
                     child: Stack(

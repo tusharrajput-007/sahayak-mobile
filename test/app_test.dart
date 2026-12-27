@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -18,6 +17,7 @@ import 'package:sahayak_mobile/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_test.dart';
+import 'routed_app.dart';
 
 const _user = {
   'id': 'u1',
@@ -59,14 +59,6 @@ Future<http.Response> _answer(http.Request request) async =>
       '/api/console/frame' => FakeServer.json(_frame),
       _ => FakeServer.json({'ok': true}),
     };
-
-/// The menu listens to Android's back button through the router, like in the app.
-Widget _routedApp(Widget page) => MaterialApp.router(
-  theme: buildTheme(Brightness.light),
-  routerConfig: GoRouter(
-    routes: [GoRoute(path: '/', builder: (_, _) => page)],
-  ),
-);
 
 void main() {
   Future<void> openApp(
@@ -258,7 +250,7 @@ void main() {
 
   testWidgets('a long menu opens and closes', (tester) async {
     await tester.pumpWidget(
-      _routedApp(
+      routedApp(
         Scaffold(
           body: AppMenu(
             items: [
@@ -285,7 +277,7 @@ void main() {
     final page = ScrollController();
     addTearDown(page.dispose);
     await tester.pumpWidget(
-      _routedApp(
+      routedApp(
         Scaffold(
           body: ListView(
             controller: page,

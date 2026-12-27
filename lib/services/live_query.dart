@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:sahayak_mobile/constants.dart';
-import 'package:sahayak_mobile/services/api.dart';
 import 'package:sahayak_mobile/services/live_events.dart';
+import 'package:sahayak_mobile/services/retry.dart';
 
 /// Data of a page that stays fresh: it polls, refetches on live events, stops while the app is
 /// in the background, and fetches at once when the app returns.
@@ -62,7 +62,7 @@ class LiveQuery<T> extends ChangeNotifier {
     T? result;
     Object? failure;
     try {
-      result = await _loadWithRetries(run);
+      result = await withRetries(load, isStale: () => run != _latest);
     } catch (e) {
       failure = e;
     }
@@ -90,20 +90,6 @@ class LiveQuery<T> extends ChangeNotifier {
     error = null;
     notifyListeners();
     _schedule();
-  }
-
-  /// A refusal (4xx) is final; anything else is tried twice more.
-  Future<T> _loadWithRetries(int run) async {
-    for (final delay in kRetryDelays) {
-      try {
-        return await load();
-      } catch (e) {
-        final refused = e is ApiException && e.status >= 400 && e.status < 500;
-        if (refused || run != _latest) rethrow;
-        await Future.delayed(delay);
-      }
-    }
-    return load();
   }
 
   void _schedule() {

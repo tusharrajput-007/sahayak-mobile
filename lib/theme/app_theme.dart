@@ -15,6 +15,14 @@ const kTapSize = 48.0;
 // Page frame
 const kHeaderHeight = 56.0;
 const kSidebarWidth = 288.0;
+
+/// From this screen width on, side panels leave the page visible, and buttons, filters and short
+/// form fields stand beside each other.
+const kWideWidth = 640.0;
+const kFormSheetWidth = 560.0;
+
+/// A panel with less height, at normal text size, scrolls as a whole.
+const kShortSheetHeight = 320.0;
 const kPagePadding = EdgeInsets.symmetric(horizontal: 16, vertical: 24);
 
 // Text sizes (Tailwind names). They carry no colour, so they take the colour around them.

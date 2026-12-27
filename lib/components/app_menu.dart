@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sahayak_mobile/theme/app_colors.dart';
@@ -5,6 +7,9 @@ import 'package:sahayak_mobile/theme/app_theme.dart';
 
 /// A small menu that opens under its button. [items] are [AppMenuItem]s, dividers and labels.
 class AppMenu extends StatelessWidget {
+  static const _gap = 4.0;
+  static const _screenEdge = 8.0;
+
   final List<Widget> items;
   final double? width;
 
@@ -26,14 +31,15 @@ class AppMenu extends StatelessWidget {
   Widget build(BuildContext context) => MenuAnchor(
     animated: !MediaQuery.disableAnimationsOf(context),
     // 8: an icon button's touch area is that much wider than what it draws
-    alignmentOffset: Offset(alignEnd ? -width! - 8 : 0, 4),
+    alignmentOffset: Offset(alignEnd ? -width! - 8 : 0, _gap),
     crossAxisUnconstrained: false,
     consumeOutsideTap: true,
     style: Theme.of(context).menuTheme.style!.copyWith(
       alignment: alignEnd ? AlignmentDirectional.bottomEnd : null,
       minimumSize: WidgetStatePropertyAll(Size(width ?? 128, 0)),
-      maximumSize: WidgetStatePropertyAll(
-        Size(width ?? double.infinity, MediaQuery.sizeOf(context).height * 0.6),
+      // Asked each time the menu opens: the button may have moved
+      maximumSize: WidgetStateProperty.resolveWith(
+        (_) => Size(width ?? double.infinity, _maxHeight(context)),
       ),
     ),
     // One child: the menu fades in as a whole like the website's, and MenuAnchor fails on its
@@ -52,6 +58,21 @@ class AppMenu extends StatelessWidget {
       () => controller.isOpen ? controller.close() : controller.open(),
     ),
   );
+
+  /// The free space below or above the button, so that a long menu scrolls and does not
+  /// cover its button.
+  double _maxHeight(BuildContext context) {
+    final box = context.findRenderObject()! as RenderBox;
+    final button = box.localToGlobal(Offset.zero) & box.size;
+    final screen = MediaQueryData.fromView(View.of(context));
+    final below =
+        screen.size.height -
+        screen.padding.bottom -
+        screen.viewInsets.bottom -
+        button.bottom;
+    final above = button.top - MediaQuery.paddingOf(context).top;
+    return max(below, above) - _gap - _screenEdge;
+  }
 }
 
 /// Android's back button closes the open menu and does nothing else.

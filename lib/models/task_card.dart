@@ -1,3 +1,7 @@
+/// "AS-FLD-26-03 · Flood, Dhemaji", from the "incident" of a board or a task.
+String incidentTitleOf(Map<String, dynamic> incident) =>
+    [?incident['code'], incident['name']].join(' · ');
+
 /// A task on the board and in the War Room's district panel.
 class TaskCard {
   final String id;
@@ -16,6 +20,8 @@ class TaskCard {
   final String ownerId;
   final String ownerName;
   final String? ownerDesignation;
+  final String? ownerDepartment;
+  final String? ownerMobile; // masked by the server
   final int fileCount;
 
   TaskCard.fromJson(Map<String, dynamic> json)
@@ -35,5 +41,7 @@ class TaskCard {
       ownerId = json['owner']['id'],
       ownerName = json['owner']['name'],
       ownerDesignation = json['owner']['designation'],
+      ownerDepartment = json['owner']['department'],
+      ownerMobile = json['owner']['mobile'],
       fileCount = json['fileCount'];
 }

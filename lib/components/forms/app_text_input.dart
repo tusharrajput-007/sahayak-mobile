@@ -95,6 +95,8 @@ class _AppTextInputState extends State<AppTextInput> {
         minLines: isArea ? widget.lines : null,
         maxLines: isArea ? null : 1,
         onChanged: widget.onChanged,
+        // Keeps the label and the error in view too when the page scrolls to the cursor
+        scrollPadding: const EdgeInsets.all(48),
         onSubmitted: (_) => widget.onSubmitted?.call(),
         style: kTextBase
             .colored(

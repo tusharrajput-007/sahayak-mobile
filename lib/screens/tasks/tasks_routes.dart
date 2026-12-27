@@ -7,6 +7,9 @@ final List<RouteBase> tasksRoutes = [
   pageRoute(
     path: kTasksPath,
     permission: kTasksItem.permission,
-    builder: (_) => const TasksScreen(),
+    builder: (state) => TasksScreen(
+      linkedIncidentId: state.uri.queryParameters['incident'],
+      linkedTaskId: state.uri.queryParameters['task'],
+    ),
   ),
 ];

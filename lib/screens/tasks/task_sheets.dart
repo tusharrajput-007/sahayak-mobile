@@ -1,13 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:sahayak_mobile/components/app_sheet.dart';
 import 'package:sahayak_mobile/models/incident.dart';
+import 'package:sahayak_mobile/screens/tasks/new_task_sheet.dart';
+import 'package:sahayak_mobile/screens/tasks/task_sheet.dart';
+import 'package:sahayak_mobile/screens/tasks/tasks_constants.dart';
 
-// Placeholder: the Tasks page fills these in. The War Room calls them too, so their
-// parameters stay as they are.
+// The two panels of tasks. The War Room and Meetings open them too.
 
 /// Opens the panel of one task.
 Future<void> openTask(BuildContext context, String taskId) =>
-    showAppSheet(context, (_) => const AppSheet(title: 'Task', children: []));
+    showAppSheet(context, (_) => TaskSheet(taskId), wideWidth: kTaskSheetWidth);
 
 /// Opens "New task" for [incident] and returns the id of the created task, or null.
 Future<String?> openNewTask(
@@ -17,5 +19,6 @@ Future<String?> openNewTask(
   String source = 'MANUAL',
 }) => showAppSheet(
   context,
-  (_) => const AppSheet(title: 'New task', children: []),
+  (_) =>
+      NewTaskSheet(incident: incident, districtId: districtId, source: source),
 );
