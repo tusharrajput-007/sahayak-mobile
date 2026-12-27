@@ -17,6 +17,7 @@ class PickerBox extends StatelessWidget {
   /// Shows an x that clears the value.
   final VoidCallback? onClear;
   final double height;
+  final TextStyle textStyle;
 
   const PickerBox({
     super.key,
@@ -27,6 +28,7 @@ class PickerBox extends StatelessWidget {
     required this.onTap,
     this.onClear,
     this.height = kControlHeight,
+    this.textStyle = kTextSm,
   });
 
   @override
@@ -63,7 +65,7 @@ class PickerBox extends StatelessWidget {
                       text ?? placeholder,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: kTextSm.tabular.colored(
+                      style: textStyle.tabular.colored(
                         text == null ? c.mutedForeground : c.foreground,
                       ),
                     ),

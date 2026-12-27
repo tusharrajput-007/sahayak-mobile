@@ -1,8 +1,11 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sahayak_mobile/components/app_dialog.dart';
+import 'package:sahayak_mobile/components/app_menu.dart';
 import 'package:sahayak_mobile/components/app_sheet.dart';
 import 'package:sahayak_mobile/components/forms/app_field.dart';
 import 'package:sahayak_mobile/components/forms/app_form.dart';
@@ -56,6 +59,14 @@ Future<http.Response> _answer(http.Request request) async =>
       '/api/console/frame' => FakeServer.json(_frame),
       _ => FakeServer.json({'ok': true}),
     };
+
+/// The menu listens to Android's back button through the router, like in the app.
+Widget _routedApp(Widget page) => MaterialApp.router(
+  theme: buildTheme(Brightness.light),
+  routerConfig: GoRouter(
+    routes: [GoRoute(path: '/', builder: (_, _) => page)],
+  ),
+);
 
 void main() {
   Future<void> openApp(
@@ -243,6 +254,77 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('The live picture of the incident.'), findsOneWidget);
     await stopStream(tester);
+  });
+
+  testWidgets('a long menu opens and closes', (tester) async {
+    await tester.pumpWidget(
+      _routedApp(
+        Scaffold(
+          body: AppMenu(
+            items: [
+              // MenuAnchor's own animation of the items fails for 22 of them
+              for (var i = 0; i < 22; i++)
+                AppMenuItem('Item $i', onPressed: () {}),
+            ],
+            builder: (_, toggle) =>
+                TextButton(onPressed: toggle, child: const Text('Open')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Item 3'));
+    await tester.pumpAndSettle();
+    expect(find.text('Item 3'), findsNothing);
+  });
+
+  testWidgets('a long menu opens at the chosen item, the page stays', (
+    tester,
+  ) async {
+    final page = ScrollController();
+    addTearDown(page.dispose);
+    await tester.pumpWidget(
+      _routedApp(
+        Scaffold(
+          body: ListView(
+            controller: page,
+            children: [
+              AppMenu(
+                items: [
+                  for (var i = 0; i < 40; i++)
+                    AppMenuItem('Item $i', selected: i == 30, onPressed: () {}),
+                ],
+                builder: (_, toggle) =>
+                    TextButton(onPressed: toggle, child: const Text('Open')),
+              ),
+              const SizedBox(height: 3000),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Item 30').hitTestable(), findsOneWidget);
+    expect(find.text('Item 0').hitTestable(), findsNothing);
+    expect(page.offset, 0);
+  });
+
+  testWidgets('the x of a tall dialog scrolls away with the text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: const AppDialog(title: 'Tall', children: [SizedBox(height: 900)]),
+      ),
+    );
+    final close = find.byTooltip('Close');
+    expect(close.hitTestable(), findsOneWidget);
+    await tester.drag(find.text('Tall'), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(close.hitTestable(), findsNothing);
   });
 
   testWidgets('a form shows errors, takes server errors, and asks to discard', (

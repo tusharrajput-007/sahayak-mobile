@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:sahayak_mobile/constants.dart';
 
 /// The one API client of the app. Paths start after "/api", e.g. `api.get('/tasks')`.
@@ -51,7 +53,9 @@ class ApiFile {
 
 class Api {
   /// Replaced by a mock client in tests.
-  http.Client client = http.Client();
+  http.Client client = IOClient(
+    HttpClient()..idleTimeout = kIdleConnectionTimeout,
+  );
 
   /// Called with the user after every refresh, and with null when the session is over.
   void Function(Map<String, dynamic>? user)? onSession;

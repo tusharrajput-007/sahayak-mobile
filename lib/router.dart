@@ -49,14 +49,16 @@ String? _guard(Session session, GoRouterState state) {
 
 /// A page inside the shell. Without [permission] the user sees the 403 page instead.
 /// Pages change at once, without an animation, as on the website.
+/// Routes with the same [pageKey] share one page, which keeps its state between them.
 GoRoute pageRoute({
   required String path,
   required String permission,
   required Widget Function(GoRouterState state) builder,
+  LocalKey? pageKey,
 }) => GoRoute(
   path: path,
   pageBuilder: (context, state) => NoTransitionPage(
-    key: state.pageKey,
+    key: pageKey ?? state.pageKey,
     child: context.watch<Session>().can(permission)
         ? builder(state)
         : const AppPage(children: [ForbiddenView()]),

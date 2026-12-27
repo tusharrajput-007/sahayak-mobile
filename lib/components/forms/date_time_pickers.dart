@@ -71,6 +71,7 @@ class TimeInput extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final String? start;
   final int dayOffset;
+  final bool clearable;
   final bool enabled;
 
   const TimeInput({
@@ -79,6 +80,7 @@ class TimeInput extends StatelessWidget {
     required this.onChanged,
     this.start,
     this.dayOffset = 0,
+    this.clearable = false,
     this.enabled = true,
   });
 
@@ -108,6 +110,7 @@ class TimeInput extends StatelessWidget {
     placeholder: 'hh:mm AM/PM',
     leadingIcon: LucideIcons.clock,
     onTap: enabled ? () => _open(context) : null,
+    onClear: clearable ? () => onChanged('') : null,
   );
 }
 

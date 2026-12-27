@@ -24,12 +24,15 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   final IconData? trailingIcon;
+
+  /// After the label, e.g. a count.
+  final Widget? trailing;
+
+  /// Text and icon colour, when it is not the one of the [kind].
+  final Color? color;
   final ButtonKind kind;
   final ButtonSize size;
   final bool busy;
-
-  /// Another text and icon colour, e.g. red on an outline button.
-  final Color? color;
 
   /// The touch area is 48 high even when the button is drawn smaller; it takes that room.
   final bool padded;
@@ -40,6 +43,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.trailingIcon,
+    this.trailing,
     this.kind = ButtonKind.primary,
     this.size = ButtonSize.normal,
     this.busy = false,
@@ -76,6 +80,7 @@ class AppButton extends StatelessWidget {
           if (busy) const Spinner() else if (icon != null) Icon(icon, size: 16),
           Flexible(child: Text(label, textAlign: TextAlign.center)),
           if (trailingIcon != null) Icon(trailingIcon, size: 16),
+          ?trailing,
         ],
       ),
     );

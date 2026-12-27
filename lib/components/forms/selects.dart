@@ -15,6 +15,7 @@ class AppSelect extends StatelessWidget {
   final String placeholder;
   final bool enabled;
   final double height;
+  final TextStyle textStyle;
 
   const AppSelect({
     super.key,
@@ -24,6 +25,7 @@ class AppSelect extends StatelessWidget {
     this.placeholder = 'Select…',
     this.enabled = true,
     this.height = kControlHeight,
+    this.textStyle = kTextSm,
   });
 
   @override
@@ -43,6 +45,7 @@ class AppSelect extends StatelessWidget {
         placeholder: placeholder,
         trailingIcon: LucideIcons.chevronDown,
         height: height,
+        textStyle: textStyle,
         onTap: enabled ? toggle : null,
       ),
     ),

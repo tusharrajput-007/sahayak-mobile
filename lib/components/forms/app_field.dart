@@ -8,7 +8,12 @@ import 'package:sahayak_mobile/theme/app_theme.dart';
 class AppField extends StatelessWidget {
   final AppForm form;
   final String name;
-  final String label;
+
+  /// Null when the control needs no visible label.
+  final String? label;
+
+  /// At the right end of the label's row, e.g. a count.
+  final Widget? labelTrailing;
   final bool required;
   final String? help;
   final Widget child;
@@ -21,6 +26,7 @@ class AppField extends StatelessWidget {
     required this.form,
     required this.name,
     required this.label,
+    this.labelTrailing,
     this.required = false,
     this.help,
     this.checkOnLeave = false,
@@ -41,7 +47,23 @@ class AppField extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            FieldLabel(label, required: required, isError: error != null),
+            if (label != null)
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    FieldLabel(
+                      label!,
+                      required: required,
+                      isError: error != null,
+                    ),
+                    ?labelTrailing,
+                  ],
+                ),
+              ),
             child,
             if (help != null)
               Text(

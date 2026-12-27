@@ -36,6 +36,8 @@ class AppMenu extends StatelessWidget {
         Size(width ?? double.infinity, MediaQuery.sizeOf(context).height * 0.6),
       ),
     ),
+    // One child: the menu fades in as a whole like the website's, and MenuAnchor fails on its
+    // animation of single items for some numbers of them
     menuChildren: [
       _CloseOnBack(
         child: Column(
@@ -72,7 +74,7 @@ class _CloseOnBack extends StatelessWidget {
   );
 }
 
-class AppMenuItem extends StatelessWidget {
+class AppMenuItem extends StatefulWidget {
   final String label;
   final String? description;
   final IconData? icon;
@@ -80,6 +82,9 @@ class AppMenuItem extends StatelessWidget {
   final bool bold;
   final bool destructive;
   final VoidCallback? onPressed;
+
+  /// Shown in place of the label and the description.
+  final Widget? child;
 
   const AppMenuItem(
     this.label, {
@@ -90,10 +95,40 @@ class AppMenuItem extends StatelessWidget {
     this.bold = false,
     this.destructive = false,
     required this.onPressed,
+    this.child,
   });
 
   @override
+  State<AppMenuItem> createState() => _AppMenuItemState();
+}
+
+class _AppMenuItemState extends State<AppMenuItem> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) WidgetsBinding.instance.addPostFrameCallback(_show);
+  }
+
+  /// A long menu opens at the chosen item.
+  void _show(_) {
+    if (!mounted) return;
+    // Not Scrollable.ensureVisible: that also scrolls the page behind the menu
+    Scrollable.of(context).position
+        .ensureVisible(context.findRenderObject()!, alignment: 0.5);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final AppMenuItem(
+      :label,
+      :description,
+      :icon,
+      :selected,
+      :bold,
+      :destructive,
+      :onPressed,
+      :child,
+    ) = widget;
     final c = context.colors;
     final color = destructive ? c.destructive : c.foreground;
     return MenuItemButton(
@@ -124,16 +159,21 @@ class AppMenuItem extends StatelessWidget {
       trailingIcon: selected
           ? const Icon(LucideIcons.check, size: 16, semanticLabel: 'selected')
           : null,
-      child: description == null
-          ? Text(label, style: bold ? kTextSm.medium : null)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
-              children: [
-                Text(label, style: kTextSm.medium),
-                Text(description!, style: kTextXs.colored(c.mutedForeground)),
-              ],
-            ),
+      child:
+          child ??
+          (description == null
+              ? Text(label, style: bold ? kTextSm.medium : null)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(label, style: kTextSm.medium),
+                    Text(
+                      description,
+                      style: kTextXs.colored(c.mutedForeground),
+                    ),
+                  ],
+                )),
     );
   }
 }

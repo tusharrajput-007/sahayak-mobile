@@ -9,12 +9,16 @@ class AppTabs extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final TextStyle textStyle;
 
+  /// Equally wide tabs over the whole width.
+  final bool isWide;
+
   const AppTabs({
     super.key,
     required this.labels,
     required this.selected,
     required this.onChanged,
     this.textStyle = kTextSm,
+    this.isWide = false,
   });
 
   @override
@@ -25,10 +29,13 @@ class AppTabs extends StatelessWidget {
       borderRadius: BorderRadius.circular(kRadiusLg),
     ),
     child: Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: isWide ? MainAxisSize.max : MainAxisSize.min,
       children: [
         for (final (index, label) in labels.indexed)
-          Flexible(child: _tab(context, index, label)),
+          Flexible(
+            fit: isWide ? FlexFit.tight : FlexFit.loose,
+            child: _tab(context, index, label),
+          ),
       ],
     ),
   );
@@ -51,12 +58,16 @@ class AppTabs extends StatelessWidget {
             borderRadius: BorderRadius.circular(kRadiusMd),
             boxShadow: isOpen ? kShadowSm : null,
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textStyle.medium.colored(
-              isOpen ? c.foreground : c.mutedForeground,
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textStyle.medium.colored(
+                isOpen ? c.foreground : c.mutedForeground,
+              ),
             ),
           ),
         ),

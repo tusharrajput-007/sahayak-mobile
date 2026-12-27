@@ -25,6 +25,10 @@ const kIncidentKey = 'sahayak-incident';
 // Network
 const kRequestTimeout = Duration(seconds: 60);
 const kFileTimeout = Duration(minutes: 5);
+
+/// The server closes a connection after 5 idle seconds. A request sent at that moment is lost,
+/// so the app must drop the connection first.
+const kIdleConnectionTimeout = Duration(seconds: 3);
 const kRetryDelays = [Duration(seconds: 1), Duration(seconds: 2)];
 const kSomethingWentWrong = 'Something went wrong. Please try again.';
 const kCannotReachServer =

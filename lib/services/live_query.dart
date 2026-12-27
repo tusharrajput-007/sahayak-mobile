@@ -84,6 +84,7 @@ class LiveQuery<T> extends ChangeNotifier {
 
   /// Shows data that a save returned, without another fetch.
   void setData(T value) {
+    if (_disposed) return; // the page was left while the save ran
     _latest++; // an answer still on its way is older than this
     data = value;
     error = null;
